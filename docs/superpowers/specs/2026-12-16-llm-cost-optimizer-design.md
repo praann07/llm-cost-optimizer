@@ -1,13 +1,13 @@
-# TokenLens — Product and Technical Design
+# LLM Cost Optimizer — Product and Technical Design
 
 **Date:** 2026-12-16
 **Status:** Approved direction; implementation has not started.
 **Source brief:** `ASSIGNEMTNT INPUT\Web Dev Assignment 2026 Credex.md`
-**Product name:** TokenLens (working name; verify availability before launch).
+**Product name:** Not selected; use “LLM Cost Optimizer” as a neutral working label until the candidate chooses a collision-checked name.
 
 ## Goal and users
 
-TokenLens is a free, no-login web app for engineering leads and technical founders who want to understand whether their production LLM workload could cost less without blindly sacrificing quality. A visitor can enter several workloads, optionally use AI to draft structured inputs, review every inferred field, and receive a source-backed estimate before being asked for an email.
+The LLM Cost Optimizer is a free, no-login web app for engineering leads and technical founders who want to understand whether their production LLM workload could cost less without blindly sacrificing quality. A visitor can enter several workloads, optionally use AI to draft structured inputs, review every inferred field, and receive a source-backed estimate before being asked for an email.
 
 The app must be useful when the LLM provider is unavailable, rate-limited, or not configured. It estimates savings; it does not promise equivalent quality or guaranteed savings.
 

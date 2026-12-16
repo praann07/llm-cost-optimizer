@@ -1,92 +1,59 @@
-# ARCHITECTURE
+# Architecture
 
-Project: LLM Cost Optimizer (Meterline fictional assignment, Round 1).
+**Status:** Target architecture; implementation is in progress. This document will be updated alongside each shipped subsystem.
 
-## Planned architecture (Day 1)
+## System diagram
 
 ```mermaid
 flowchart LR
-  V[Visitor browser] -->|plain English / form| UI[Next.js 15 App Router]
-  UI -->|POST /api/intake| INTAKE[Server route: intake]
-  INTAKE -->|LLM call, 10s timeout| LLM[Anthropic/Gemini]
-  LLM -->|structured JSON| INTAKE
-  INTAKE -->|zod validate + review UI| UI
-  UI -->|POST /api/optimize| ENG[cost engine - deterministic]
-  ENG -->|per-line savings + lever order| UI
-  UI -->|email capture| LEADS[Supabase leads table]
-  LEADS -->|transactional email| RESEND[Resend]
-  UI -->|shareable URL| URL[/r/[id] - public report + OG image]
-  UI -->|localStorage| FORM[workload draft]
+  Visitor[Visitor browser] --> Manual[Manual multi-line form]
+  Visitor --> IntakeText[Optional plain-English intake]
+  IntakeText --> IntakeRoute[Server-only intake route]
+  IntakeRoute --> Adapter[Single provider adapter]
+  Adapter --> IntakeRoute
+  IntakeRoute --> Review[Validated draft with inferred badges]
+  Manual --> Review
+  Review --> Engine[Pure deterministic cost engine]
+  Catalog[Official dated price + tier catalog] --> Engine
+  Engine --> Results[Results, lever chart + data table]
+  Results -->|Explicit save/share| ReportRoute[Server report route]
+  ReportRoute --> Reports[(Supabase public-safe reports)]
+  Results -->|Optional consent after results| LeadRoute[Server lead route]
+  LeadRoute --> Leads[(Supabase private leads)]
+  LeadRoute --> Resend[Resend transactional email]
+  Reports --> PublicReport[/r/[id] public page + dynamic OG]
+  Draft[Versioned localStorage draft] <--> Manual
 ```
 
-## Data flow (high level)
+## Data flow
 
-1. Visitor arrives → intake text box or manual form (multi-line workload).
-2. Intake calls the server route `/api/intake`. LLM is called with a 10-second server-side timeout.
-3. LLM output is validated with zod. Unknown/missing fields fall back to placeholders, marked "inferred".
-4. User reviews extracted fields, edits them, saves to localStorage.
-5. `/api/optimize` runs the deterministic engine: prices from PRICING_SOURCES.md, quality tiers from MODEL_TIERS.md, lever order (downgrade → caching → batch → routing → committed discount) documented and applied in that order.
-6. Results page: headline numbers, per-line breakdown, top-3 comparison, lever chart, Meterline CTA (>= $1,000/mo) or honest under-$50/already-efficient state.
-7. Email capture → Supabase `leads` table + Resend transactional email with the report link.
-8. `/r/[id]` renders the public report (email and company name stripped) + dynamic OG image via `next/og`.
+1. A visitor creates one or more workload lines manually or asks the optional intake route to extract a draft from plain English.
+2. The single server-only provider adapter receives bounded input with a 10-second timeout. Its response is parsed against a runtime schema; inferred and unknown values are identified.
+3. The visitor reviews and edits the draft. No cost is calculated until the visitor confirms complete, valid inputs.
+4. A pure engine reads the selected workload and versioned, officially sourced catalog. It calculates baseline and eligible alternatives, then applies non-overlapping downgrade, cache, batch, and routing scenarios in a documented order.
+5. The results page presents headline spend/savings, per-line reasons, three eligible model choices, assumptions, and an accessible chart with a data-table alternative.
+6. Only after results are visible may the visitor explicitly save/share a report or submit optional contact information. The public report projection excludes email and company data.
 
-## Why this stack
+## Stack and boundaries
 
-- **Next.js 15 (App Router)** — one repo, SSR, server routes for the intake/leads/OG, portfolio-grade default.
-- **TypeScript (strict)** — typed schemas end-to-end, including zod-validated LLM output.
-- **Tailwind + shadcn/ui** — utility styling with a polished component default; not a site builder.
-- **Vercel** — native Next.js, `next/og` OG image generation, edge runtime. Not GitHub Pages (static-only).
-- **Supabase** — Postgres + table storage for leads/reports/daily counter; single dashboard, free tier, matches the brief's first-listed option.
-- **Resend** — transactional email, free tier.
-- **Vitest** — unit tests; runs in CI without network.
+| Area | Choice | Responsibility |
+| --- | --- | --- |
+| Web | Next.js App Router, React, TypeScript strict | Form, results, server routes, share pages, and metadata |
+| Styling | Tailwind CSS | Responsive, accessible presentation |
+| Validation | Zod | User input and untrusted intake output at runtime boundaries |
+| Cost logic | Pure TypeScript | Deterministic calculations only; no LLM, clock, or network dependency |
+| Tests | Vitest | Unit and integration tests with external services mocked |
+| Persistence | Supabase Postgres | Public report projection, private leads, and atomic daily-cap/rate-limit state |
+| Email | Resend | Report link after explicit user consent |
+| Hosting / CI | Vercel / GitHub Actions | Hosting and lint/typecheck/test verification |
 
-Alternatives rejected: Vite+React SPA (weaker SSR/OG story); static site + external backend (more moving parts); Supabase Edge Functions (harder to test locally); Neon (more setup for the same MVP); own Postgres (self-hosted infra for a 6-day build).
+## Cost and abuse controls
 
-## Keeping LLM cost and latency bounded
+- The only LLM use is optional plain-English intake. Missing credentials, malformed output, timeouts, rate limits, or the daily cap leave manual entry available.
+- The server enforces a hard $5/day maximum, a 10-second timeout, an input-size limit, and per-IP rate limiting; none is controlled by a public client variable.
+- Model prices, context-length tiers, cache behavior, batch behavior, and quality placements are recorded with official sources and check dates.
+- Savings are reconciled from sequential, non-overlapping stages. The hypothetical Meterline 20% committed-capacity scenario is labeled separately.
 
-- LLM is called ONLY on plain-English intake (not on form submit or results).
-- Hard 10-second server-side timeout; fallback to manual form on failure.
-- Per-IP rate limit on `/api/intake`.
-- Hard input-length cap on the intake body.
-- Daily spend cap on the LLM key ($5/day) enforced by a daily counter in Supabase + server-side abort when the cap is hit; CI and ops will document what happens when it is.
-- The intake model is a small/cheap model (Anthropic Haiku-class or Gemini Flash).
-- No retries on the client.
+## Scale path
 
-## What we'd change for 10,000 reports/day
-
-- Move DB reads to edge/cache (Vercel Edge + KV/Redis) for the report cache.
-- Async job queue for the transactional email + OG image generation (parallel with the response).
-- Move the cost engine to a cached + precomputed path (lever math is cheap; bundle is not).
-- Observability: p95 intake latency + daily spend as first-class metrics.
-- Move leads storage to a queue + batched inserts.
-
-## Security boundaries
-
-- LLM key lives server-side only (never in the client bundle, never in the repo).
-- Intake route is rate-limited + capped per IP and per day.
-- Reports in the public URL contain models, volumes, savings — never email, company name, or any PII.
-- Public repo → no secrets in any commit.
-
-## Repo layout (planned)
-
-```
-llm-cost-optimizer/
-  app/                 # Next.js App Router
-    page.tsx           # intake/landing
-    api/intake/route.ts
-    api/optimize/route.ts
-    api/leads/route.ts
-    r/[id]/page.tsx    # public report
-    opengraph-image.tsx
-  lib/
-    cost-engine.ts     # deterministic math
-    intake/            # prompt + zod schema + validation
-    db/                # supabase client + lead inserts
-    types.ts
-  data/
-    prices.ts          # from PRICING_SOURCES.md
-    tiers.ts           # from MODEL_TIERS.md
-  tests/               # vitest
-  .github/workflows/ci.yml
-  README.md, docs, required root files
-```
+The first release targets a small take-home workload. Before 10,000 reports/day, move spend reservations and rate limits to a strongly consistent shared service, queue email, add retention controls and operational alerts, then load-test the report path. Scaling must preserve the engine's deterministic semantics and privacy boundary.

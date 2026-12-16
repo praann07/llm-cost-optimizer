@@ -1,33 +1,38 @@
 # LLM Cost Optimizer
 
-Project bootstrap. The 15 operating-system files in this repo are the Day-1 foundation.
+This project is building a free web app that estimates LLM workload costs and compares defensible ways to reduce them. It is for engineers and founders who pay for LLM APIs and want an auditable estimate before they change models or routing.
 
-**Status: in progress (Day 1). No code yet. Nothing deployed.**
+**Status:** Foundation in progress. No production calculation, backend, email, or deployment is claimed yet.
 
-See HANDOVER.md for the full context, DECISIONS.md for stack choices, ARCHITECTURE.md for the system map, and ROADMAP.md for the 6-day plan.
+**Live URL:** Not deployed. Deployment requires the candidate's standing approval and Vercel access.
 
-## Repo layout (planned)
+## Quick start
 
-- `ARCHITECTURE.md`, `FLOW.md` — system map and data flow
-- `CONSTRAINTS.md` — blacklist and approval gates
-- `DECISIONS.md` — decision log
-- `HANDOVER.md` — persistent project context for any new session
-- `CHECKLIST.md` — verification process
-- `BUGS.md` — running record
-- `ROADMAP.md` — prioritized Day 1 → 6 plan
-- `ROLLBACK.md` — recovery procedures
-- `DEPENDENCIES.md` — approved dependency registry
-- `DIFFS.md` — audit log of approved changes
-- `ENV.template.md` — plain-English env-var guide (no values)
-- `MODELS.md` — which AI models contributed, honestly
-- `MENTAL-MODEL.md` — plain-English system explainer
+Requires Node.js 22.12 or newer and npm.
 
-The 14 assignment-required files (README, ARCHITECTURE, BUILD_LOG, RETRO, TESTS, PRICING_SOURCES, MODEL_TIERS, PROMPTS, GTM, UNIT_ECONOMICS, CUSTOMER_CONVERSATIONS, LANDING_COPY, METRICS) are being built out across the 6-day window. This README will be replaced by the full required format on Day 5–6. Category-specific docs in this repo are not duplicates of the assignment deliverables; they are the project's operating system.
+```bash
+npm --prefix web ci
+npm --prefix web run dev
+```
 
-## Deploy
+The app must support manual analysis without service credentials. Copy `.env.example` to `.env.local` only when enabling a service. See [environment configuration](docs/agent-notes/PROJECT_CONTEXT.md#environment-variables); never put credentials in the client or commit them.
 
-Not deployed yet. Stack chosen: Next.js 15 + Vercel (see DECISIONS.md).
+## Screenshots and demo
 
-## Env vars
+No product screenshots or demo video exist yet. Add three genuine screenshots from the deployed app and a recorded demo link here after they are captured; do not use mockups as shipped-product evidence.
 
-See ENV.template.md. No secrets in the repo.
+## Decisions
+
+1. **Next.js App Router:** one deployable application can serve the interactive form, server-only integrations, public report pages, and Open Graph images.
+2. **Strict TypeScript:** runtime validation and explicit domain types make model, workload, and report boundaries reviewable.
+3. **Deterministic cost math:** only the plain-English intake may use an LLM; pricing, eligibility, and savings remain typed code with tests.
+4. **Manual-first fallback:** a missing, failed, or disabled AI service must not prevent a visitor from entering a workload and calculating results.
+5. **Explicit, separated storage:** public report data is allowlisted separately from private contact data; results appear before any email request.
+
+## Project documents
+
+The assignment deliverables stay at the repository root. The single working context is [`PROJECT_CONTEXT.md`](docs/agent-notes/PROJECT_CONTEXT.md); the approved design and one implementation plan are under [`docs/superpowers/`](docs/superpowers/).
+
+## Verification
+
+The app and CI scripts are being established. See [`TESTS.md`](TESTS.md) for the actual test inventory once tests are added.

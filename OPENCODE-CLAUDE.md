@@ -34,14 +34,14 @@ Global coding standards, styling rules, and AI operating instructions for this p
 - AI is used ONLY for plain-English intake (and for small, verifiable refactors). Never for cost math, recommendations, quality tiers, pricing, or customer conversations.
 - Honest logging. Do not fabricate hours, decisions, conversation quotes, or test results.
 - If you do not know something, say so. Mark unknowns as "unverified" in PRICING_SOURCES.md / MODEL_TIERS.md.
-- One task at a time. Never re-litigate the architectural choices in DECISIONS.md without an explicit reversal condition.
+- One task at a time. Use `docs/agent-notes/PROJECT_CONTEXT.md` as the single source for working decisions and constraints.
 - Commit often. One logical change per commit.
 
 ## What AI sessions must do on every task
 
-1. Read HANDOVER.md and ROADMAP.md before starting.
+1. Read `docs/agent-notes/PROJECT_CONTEXT.md` and the single current plan under `docs/superpowers/plans/` before starting.
 2. Confirm task is in scope (one task at a time).
-3. If the task touches DECISIONS.md, update DECISIONS.md in the same commit.
+3. If a durable project decision changes, update `docs/agent-notes/PROJECT_CONTEXT.md` in the same commit.
 4. Write/extend the related test before writing the feature.
-5. Verify with CHECKLIST.md before claiming done.
-6. Append to DIFFS.md in the same commit.
+5. Verify with the current plan's milestone checks before claiming done.
+6. Update the relevant assignment deliverable alongside the code; do not create duplicate working logs.
