@@ -17,6 +17,8 @@ Hours are placeholders for candidate confirmation. Entries must be reconciled wi
 
 **M15 local addendum:** Added `check:submission` to validate required files, word limits, screenshot links, real interview entries, retrospective self-ratings, six-day build-log hours, and distinct commit dates. Three focused checker tests pass. On 2026-12-16, all 90 tests, lint, type-check, production build, and the 21-row price freshness check passed; the submission gate currently reports only human-dependent completion blockers. Live CI, prices after this check, and deployment were not verified.
 
+**M15 checker commit:** `e345921` (`feat: add submission readiness checks`).
+
 ## Day 2 — 2026-12-17
 **Hours worked:** [Candidate confirmation required]
 **Shipped today:** [Record from git log after work is complete.]
