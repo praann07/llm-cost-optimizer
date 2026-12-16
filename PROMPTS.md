@@ -33,7 +33,8 @@ sent separately as a JSON-encoded user message.
 > stated, do not list the field in inferredFields. If you infer a non-null
 > value, list its exact field name in inferredFields. Never invent token counts,
 > provider or model IDs, prices, cost estimates, or savings. Return one line
-> per distinct workload, maximum 10 lines.
+> per distinct workload, maximum 10 lines. Output the JSON object only, with
+> no notes or commentary.
 
 The exact implementation, including JSON encoding and request generation, is
 in [`web/src/lib/server/google-gemini.ts`](web/src/lib/server/google-gemini.ts).
@@ -64,4 +65,31 @@ Extra properties—including prices or contact details—are rejected.
 
 ## Observed iterations
 
-None. No live prompt output or live failure has been observed.
+Observed on 2026-12-16 against the live providers, using the input "We run a
+support chatbot on GPT-4 class models, about 40k chats a month, around 1200
+input tokens and 300 output tokens each. Quality must stay high. Also a nightly
+batch summarising 5k docs with Claude Sonnet."
+
+1. **Retired models.** The first live calls failed outright: Cohere
+   `command-r-plus` had been removed (HTTP 404) and NVIDIA
+   `meta/llama-3.3-70b-instruct` had reached end of life (HTTP 410). I replaced
+   them with models that appear in each provider's live model list
+   (`command-r-08-2024`, `qwen/qwen4-35b-a3b`).
+2. **Latency.** With the full catalog in the system instruction, Cohere
+   `command-r-08-2024` took about 16 s and `command-a-03-2025` about 15 s, past
+   the original 10 s timeout, so the first end-to-end call returned
+   `PROVIDER_TIMEOUT`. NVIDIA `qwen/qwen4-35b-a3b` answers in about 1 s on small
+   prompts, so it is now the primary provider and Cohere is the fallback.
+   `command-r7b-12-2024` was fast (about 2 s) but returned a bare array instead
+   of the required object, so I did not use it.
+3. **Fenced output with commentary.** The model returned a valid JSON object
+   inside a Markdown code fence, followed by a "Notes on inferences" section.
+   `JSON.parse` failed and the route returned `PROVIDER_ERROR`. Two changes:
+   the instruction now ends with "Output the JSON object only, with no notes or
+   commentary", and `unwrapJsonText` keeps only the first fenced block. The
+   schema check stays the enforcement boundary.
+
+After these changes three consecutive live calls returned a valid draft in 5 to
+10 s. The draft left "GPT-4 class" unmapped (`modelId: null`) rather than
+guessing a catalog model, which is the intended behavior. The run does not show
+that the model resists prompt injection.
