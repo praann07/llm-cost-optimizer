@@ -15,3 +15,24 @@ Assume 2% of completed reports lead to a qualified call and 20% of those calls b
 ## $1M ARR scenario
 
 At $24,000 ARR per customer, 42 customers represent `$1,008,000 ARR`. At a 0.4% report-to-customer rate, the funnel needs `42 / 0.004 = 10,500` completed reports over 18 months, or about 584 reports per month. That is a stretch scenario, not a forecast. It requires the public tool to earn repeat community distribution, partner placements to convert, Meterline's gateway channel to be available, 2% of reports to qualify for calls, and 20% call close rate to hold. If actual completion-to-call conversion stays below 1% after 500 completed reports, revisit the offer and targeting before increasing acquisition volume.
+
+## Calculator cost model
+
+The calculator reports modeled LLM spend, not Meterline revenue or customer
+profit. Baseline spend is monthly request volume multiplied by the per-request
+input and output token costs from the catalog row selected by prompt length.
+The deterministic lever order is model downgrade, prompt caching, batch,
+easy-task routing, then the separate Meterline committed-capacity scenario.
+Each stage reports its incremental savings and the engine checks that baseline
+minus final modeled spend equals the sum of those savings.
+
+Caching assumes one initial write per qualifying request stream, chooses the
+least expensive listed write TTL, and charges reads for later repeated-prefix
+tokens; expiration and cache misses are not modeled.
+Batch-eligible requests and cache-priced requests are separate segments, so the
+engine does not stack discounts on the same traffic. It routes 20% of
+non-batched classification/extraction or summarisation requests only when the
+workload permits the small tier. A flat 20% committed-capacity assumption is
+shown separately and is excluded from ordinary modeled savings. These are
+scenario assumptions, not measured customer outcomes or a guarantee of
+provider cache hits.

@@ -1,9 +1,9 @@
 # Automated Tests
 
 The current suite covers workload validation, secret-safe environment checks,
-catalog structure, official price-source metadata, provider-tier coverage, and
-price freshness. The cost engine and intake tests are still pending; no
-engine, cap, PII-projection, or intake behavior is claimed as tested yet.
+catalog structure, official price-source metadata, provider-tier coverage,
+price freshness, and 18 deterministic cost-engine cases. Intake, daily-cap,
+PII-projection, and report-flow tests are still pending.
 
 ## Required coverage before submission
 
@@ -28,3 +28,4 @@ npm --prefix web run check:prices
 | [`web/scripts/check-env.test.mjs`](web/scripts/check-env.test.mjs) | Required/optional variables, format checks, no value disclosure, and ignoring inherited credentials | Passing locally |
 | [`web/src/lib/catalog/catalog.test.ts`](web/src/lib/catalog/catalog.test.ts) | Six providers, official dated price sources, model-tier coverage, and paused Fireworks batch handling | Passing locally |
 | [`web/scripts/check-pricing-freshness.test.mjs`](web/scripts/check-pricing-freshness.test.mjs) | Seven-day boundary, stale rows, future dates, and invalid dates | Passing locally |
+| [`web/src/lib/domain/cost-engine.test.ts`](web/src/lib/domain/cost-engine.test.ts) | Baseline pricing, quality gating, length tiers, cache-write assumptions, batch segmentation, routing, capacity scenario, and reconciliation | Passing locally |

@@ -2,7 +2,7 @@
 
 This project is building a free web app that estimates LLM workload costs and compares defensible ways to reduce them. It is for engineers and founders who pay for LLM APIs and want an auditable estimate before they change models or routing.
 
-**Status:** The local foundation, landing shell, and source-dated model/pricing catalog are ready. The catalog has a seven-day freshness check. CI is configured but has not run on GitHub; the calculation engine, connected backend, real email, and deployment are not yet claimed.
+**Status:** The local foundation, landing shell, source-dated model/pricing catalog, and deterministic cost engine are ready. The engine is not yet connected to the workload form or results UI. CI is configured but has not run on GitHub; a connected backend, real email, and deployment are not yet claimed.
 
 **Live URL:** Not deployed. Deployment requires the candidate's standing approval and Vercel access.
 
