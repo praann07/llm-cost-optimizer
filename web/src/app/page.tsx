@@ -1,3 +1,5 @@
+import { WorkloadForm } from "@/components/workload-form";
+
 const principles = [
   {
     number: "01",
@@ -73,6 +75,7 @@ export default function Home() {
         <nav aria-label="Main navigation" className="main-nav">
           <a href="#method">How it works</a>
           <a href="#principles">Our principles</a>
+          <a href="#workload">Build workload</a>
           <a className="nav-status" href="#build-status">
             <span aria-hidden="true" className="status-dot" />
             Early build
@@ -95,8 +98,8 @@ export default function Home() {
               practical ways to lower the bill without guessing at quality.
             </p>
             <div className="hero-actions">
-              <a className="button button-primary" href="#method">
-                Explore the method
+              <a className="button button-primary" href="#workload">
+                Build your workload
                 <ArrowIcon />
               </a>
               <span className="hero-note">Manual-first. No account needed.</span>
@@ -165,13 +168,15 @@ export default function Home() {
             ))}
           </div>
         </section>
+
+        <WorkloadForm />
       </main>
 
       <footer className="site-footer" id="build-status">
         <span className="footer-brand">meterline / cost optimizer</span>
         <span className="footer-status">
-          Early build <span aria-hidden="true">·</span> Workload form and
-          calculation engine in progress
+          Early build <span aria-hidden="true">·</span> Manual input and
+          deterministic cost engine
         </span>
       </footer>
     </div>

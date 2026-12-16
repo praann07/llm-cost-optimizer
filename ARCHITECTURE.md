@@ -1,6 +1,6 @@
 # Architecture
 
-**Status:** Target architecture; implementation is in progress. This document will be updated alongside each shipped subsystem.
+**Status:** Target architecture; the manual multi-line form, versioned local draft, sourced catalog, and pure cost engine are implemented. Plain-English parsing, results, sharing, and lead capture are still pending.
 
 ## System diagram
 
@@ -27,7 +27,7 @@ flowchart LR
 
 ## Data flow
 
-1. A visitor creates one or more workload lines manually or asks the optional intake route to extract a draft from plain English.
+1. A visitor creates one or more workload lines manually; the current form keeps its draft in versioned browser storage. The optional intake route is not implemented yet.
 2. The single server-only provider adapter receives bounded input with a 10-second timeout. Its response is parsed against a runtime schema; inferred and unknown values are identified.
 3. The visitor reviews and edits the draft. No cost is calculated until the visitor confirms complete, valid inputs.
 4. A pure engine reads the selected workload and versioned, officially sourced catalog. It calculates baseline and eligible alternatives, then applies non-overlapping downgrade, cache, batch, and routing scenarios in a documented order.
