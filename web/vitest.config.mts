@@ -7,20 +7,22 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),
+      "server-only": fileURLToPath(
+        new URL("./src/test-stubs/server-only.ts", import.meta.url),
+      ),
     },
   },
   css: {
     postcss: { plugins: [] },
   },
   test: {
-    environment: "node",
+    environment: "jsdom",
     css: false,
-    environmentMatchGlobs: [
-      ["src/components/workload-form.test.tsx", "jsdom"],
-      ["src/components/results-panel.test.tsx", "jsdom"],
-      ["src/components/share-report-button.test.tsx", "jsdom"],
-      ["src/components/lead-capture-form.test.tsx", "jsdom"],
-      ["src/app/**/*.test.tsx", "jsdom"],
-    ],
+    setupFiles: ["./src/test-setup.ts"],
+    environmentOptions: {
+      jsdom: {
+        url: "http://localhost:3000",
+      },
+    },
   },
 });

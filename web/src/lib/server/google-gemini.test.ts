@@ -4,7 +4,6 @@ vi.mock("server-only", () => ({}));
 
 import {
   generateGeminiIntake,
-  GeminiIntakeError,
 } from "@/lib/server/google-gemini";
 
 const MOCK_DRAFT = '{"lines":[]}';
@@ -77,6 +76,6 @@ describe("intake adapter", () => {
 
     await expect(
       generateGeminiIntake("workload", "cohere-key|", fetcher),
-    ).rejects.toMatchObject<Partial<GeminiIntakeError>>({ kind: "timeout" });
+    ).rejects.toMatchObject({ kind: "timeout" });
   });
 });
