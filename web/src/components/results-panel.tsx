@@ -2,6 +2,8 @@ import type {
   CostEngineLeverSavings,
   CostEngineResult,
 } from "@/lib/domain/cost-engine";
+import { ShareReportButton } from "@/components/share-report-button";
+import type { Workload } from "@/lib/domain/workload";
 
 const currency = new Intl.NumberFormat("en-US", {
   style: "currency",
@@ -21,9 +23,12 @@ const savingsRows: Array<{
 
 type ResultsPanelProps = {
   result: CostEngineResult;
+  workload: Workload;
 };
 
-function LeverChart({ result }: ResultsPanelProps) {
+type ResultOnlyProps = Pick<ResultsPanelProps, "result">;
+
+function LeverChart({ result }: ResultOnlyProps) {
   const baseline = result.totals.baselineMonthlyCost;
 
   return (
@@ -79,7 +84,7 @@ function LeverChart({ result }: ResultsPanelProps) {
   );
 }
 
-function SavingsTable({ result }: ResultsPanelProps) {
+function SavingsTable({ result }: ResultOnlyProps) {
   return (
     <table className="results-table">
       <caption>Monthly savings by lever — table alternative to the chart</caption>
@@ -239,7 +244,7 @@ function WorkloadLine({ result, index }: { result: CostEngineResult["lines"][num
   );
 }
 
-export function ResultsPanel({ result }: ResultsPanelProps) {
+export function ResultsPanel({ result, workload }: ResultsPanelProps) {
   const { totals, assumptions } = result;
   const belowMinimumSpend = totals.baselineMonthlyCost < 50;
   const highSpend = totals.baselineMonthlyCost > 1_000;
@@ -280,6 +285,8 @@ export function ResultsPanel({ result }: ResultsPanelProps) {
         <strong>{currency.format(totals.annualizedModeledSavings)}</strong>{" "}
         if this monthly workload stays consistent for 12 months.
       </p>
+
+      <ShareReportButton workload={workload} />
 
       {belowMinimumSpend && (
         <aside className="threshold-card threshold-low">

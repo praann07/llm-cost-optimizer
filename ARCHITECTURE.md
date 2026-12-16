@@ -1,6 +1,6 @@
 # Architecture
 
-**Status:** The manual multi-line form, versioned local draft, sourced catalog, pure cost engine, optional server-side Gemini intake, and deterministic results panel are implemented. The live provider call is unverified because credentials are unavailable; sharing and lead capture are still pending.
+**Status:** The manual multi-line form, versioned local draft, sourced catalog, pure cost engine, optional server-side Gemini intake, deterministic results panel, and privacy-allowlisted report-sharing flow are implemented. Share creation, public JSON, page metadata, and the dynamic OG image were verified against a local mock report store. Live Supabase persistence/migration and Gemini calls remain unverified because credentials are unavailable; lead capture is pending.
 
 ## System diagram
 
@@ -32,7 +32,7 @@ flowchart LR
 3. Zod validates the provider output against catalog IDs, supported enums, bounded values, and an exact response shape. Unknown values stay blank; inferred values carry field-level badges. The visitor must confirm review before validating the workload. No cost is calculated until all required inputs are complete and valid.
 4. A pure engine reads the selected workload and versioned, officially sourced catalog. It calculates baseline and eligible alternatives, then applies non-overlapping downgrade, cache, batch, and routing scenarios in a documented order.
 5. The results panel presents headline spend/savings, per-line cost progression, three eligible model choices, source links, assumptions, and an accessible lever chart with a data-table alternative. Under-$50 and over-$1,000 states are explicit; their signup/contact controls remain inactive until lead capture is implemented.
-6. Once connected, only after results are visible may the visitor explicitly save/share a report or submit optional contact information. The public report projection excludes email and company data.
+6. After results are visible, the visitor may explicitly save/share a report. The implemented share route recalculates on the server and persists only an allowlisted public projection; public JSON and metadata exclude email and company data. Live database verification is pending. Lead/contact submission is a separate, not-yet-implemented flow.
 
 ## Stack and boundaries
 

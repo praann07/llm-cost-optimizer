@@ -12,6 +12,7 @@ import {
   taskTypes,
   type QualityRequirement,
   type TaskType,
+  type Workload,
 } from "@/lib/domain/workload";
 import {
   intakeSuccessSchema,
@@ -85,6 +86,8 @@ export function WorkloadForm() {
     | null
   >(null);
   const [costResult, setCostResult] = useState<CostEngineResult | null>(null);
+  const [calculatedWorkload, setCalculatedWorkload] =
+    useState<Workload | null>(null);
   const [intakeStatus, setIntakeStatus] = useState<IntakeStatus>({
     kind: "idle",
   });
@@ -137,6 +140,7 @@ export function WorkloadForm() {
     });
     setValidation(null);
     setCostResult(null);
+    setCalculatedWorkload(null);
   };
 
   const updateLine = (
@@ -260,6 +264,7 @@ export function WorkloadForm() {
     try {
       const calculated = calculateWorkloadCost(result.workload);
       setCostResult(calculated);
+      setCalculatedWorkload(result.workload);
       setValidation({
         success: true,
         lineCount: result.workload.lines.length,
@@ -269,6 +274,7 @@ export function WorkloadForm() {
         throw error;
       }
       setCostResult(null);
+      setCalculatedWorkload(null);
       setValidation({
         success: false,
         errors: [
@@ -690,7 +696,9 @@ export function WorkloadForm() {
         </p>
       </form>
 
-      {costResult && <ResultsPanel result={costResult} />}
+      {costResult && calculatedWorkload && (
+        <ResultsPanel result={costResult} workload={calculatedWorkload} />
+      )}
     </section>
   );
 }

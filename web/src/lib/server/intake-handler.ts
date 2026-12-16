@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { isIP } from "node:net";
 import { modelCatalog } from "@/lib/catalog/catalog";
 import { intakeDraftSchema } from "@/lib/domain/intake";
+import { getClientIp, readBoundedRequestBody } from "@/lib/server/api-request";
 import {
   GEMINI_MODEL_ID,
   GeminiIntakeError,
@@ -10,11 +10,11 @@ import {
 } from "@/lib/server/google-gemini";
 import {
   consumeIntakeRateLimit,
-  hashIntakeSubject,
-  IntakeGuardUnavailableError,
+  hashApiSubject,
+  ApiGuardUnavailableError,
   reserveIntakeSpend,
   settleIntakeSpend,
-  type IntakeDatabaseConfig,
+  type SupabaseServiceConfig,
 } from "@/lib/server/supabase-intake-guard";
 
 const MAX_DESCRIPTION_LENGTH = 2_000;
@@ -48,55 +48,6 @@ function jsonResponse(
   });
 }
 
-async function readBoundedBody(
-  request: Request,
-): Promise<{ tooLarge: boolean; text: string }> {
-  const contentLength = Number(request.headers.get("content-length"));
-  if (Number.isFinite(contentLength) && contentLength > MAX_REQUEST_BYTES) {
-    return { tooLarge: true, text: "" };
-  }
-  if (!request.body) {
-    return { tooLarge: false, text: "" };
-  }
-
-  const reader = request.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let totalBytes = 0;
-  try {
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) {
-        break;
-      }
-      totalBytes += value.byteLength;
-      if (totalBytes > MAX_REQUEST_BYTES) {
-        void reader.cancel();
-        return { tooLarge: true, text: "" };
-      }
-      chunks.push(value);
-    }
-  } catch {
-    return { tooLarge: false, text: "" };
-  } finally {
-    reader.releaseLock();
-  }
-
-  const bytes = new Uint8Array(totalBytes);
-  let offset = 0;
-  for (const chunk of chunks) {
-    bytes.set(chunk, offset);
-    offset += chunk.byteLength;
-  }
-  return { tooLarge: false, text: new TextDecoder().decode(bytes) };
-}
-
-function getClientIp(request: Request): string | null {
-  const forwarded = request.headers.get("x-forwarded-for");
-  const ip = forwarded?.split(",")[0]?.trim();
-  const candidate = ip || request.headers.get("x-real-ip")?.trim() || "";
-  return isIP(candidate) ? candidate : null;
-}
-
 function calculateIntakeCostUsd(
   inputTokens: number,
   outputTokens: number,
@@ -110,7 +61,7 @@ function calculateIntakeCostUsd(
       (tier.maxInputTokens === null || inputTokens <= tier.maxInputTokens),
   );
   if (!price) {
-    throw new IntakeGuardUnavailableError();
+    throw new ApiGuardUnavailableError();
   }
 
   const rawCost =
@@ -118,7 +69,7 @@ function calculateIntakeCostUsd(
       outputTokens * price.outputUsdPerMillion) /
     1_000_000;
   if (!Number.isFinite(rawCost) || rawCost < 0) {
-    throw new IntakeGuardUnavailableError();
+    throw new ApiGuardUnavailableError();
   }
   return Math.ceil(rawCost * 1_000_000) / 1_000_000;
 }
@@ -141,7 +92,7 @@ export function createIntakePostHandler(
       return jsonResponse(503, { code: "INTAKE_UNAVAILABLE" });
     }
 
-    const body = await readBoundedBody(request);
+    const body = await readBoundedRequestBody(request, MAX_REQUEST_BYTES);
     if (body.tooLarge) {
       return jsonResponse(413, { code: "INVALID_INPUT" });
     }
@@ -162,11 +113,11 @@ export function createIntakePostHandler(
       return jsonResponse(503, { code: "INTAKE_UNAVAILABLE" });
     }
 
-    const database: IntakeDatabaseConfig = {
+    const database: SupabaseServiceConfig = {
       url: databaseUrl,
       serviceRoleKey,
     };
-    const subjectHash = hashIntakeSubject(ipAddress, serviceRoleKey);
+    const subjectHash = hashApiSubject(ipAddress, serviceRoleKey);
 
     try {
       const allowed = await consumeIntakeRateLimit(
@@ -225,7 +176,7 @@ export function createIntakePostHandler(
 
       return jsonResponse(200, { draft: parsedOutput.data });
     } catch (error) {
-      if (error instanceof IntakeGuardUnavailableError) {
+      if (error instanceof ApiGuardUnavailableError) {
         return jsonResponse(503, { code: "INTAKE_UNAVAILABLE" });
       }
       throw error;

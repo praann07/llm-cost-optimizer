@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { getAppUrl } from "@/lib/site-url";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -13,6 +14,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: getAppUrl(),
   title: "Meterline | LLM Cost Optimizer",
   description:
     "Understand your LLM workload costs and evaluate transparent ways to reduce spend without guessing at quality.",

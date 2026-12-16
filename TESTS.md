@@ -5,8 +5,9 @@ catalog structure, official price-source metadata, provider-tier coverage,
 price freshness, deterministic cost-engine invariants and savings aggregation,
 workload-draft validation/version migration, strict intake output validation,
 the mocked Gemini adapter, atomic rate-limit/daily-cap handling,
-AI-to-manual fallback, and connected results rendering. Report-sharing and
-public-PII-projection tests remain pending with those features.
+AI-to-manual fallback, connected results rendering, share request validation,
+public-report allowlisting, mocked report storage, and shared-report route
+rendering.
 
 ## Required coverage before submission
 
@@ -15,7 +16,7 @@ public-PII-projection tests remain pending with those features.
 - Intake tests for garbage input, prompt injection boundaries, invalid schema
   output, timeout, rate limit, daily-cap behavior, and AI-disabled manual
   fallback.
-- Privacy projection and report-flow tests.
+- Lead-capture privacy and flow tests remain to be added with lead capture.
 
 ## Run
 
@@ -39,8 +40,22 @@ npm --prefix web run check:prices
 | [`web/src/lib/server/intake-handler.test.ts`](web/src/lib/server/intake-handler.test.ts) | Input caps, AI-off path, atomic rate/cap denial, settlement, invalid output, and fail-closed behavior | Passing locally |
 | [`web/src/components/workload-form.test.tsx`](web/src/components/workload-form.test.tsx) | Storage failure, inferred badges, review-before-validation, manual fallback, and calculation-to-results flow | Passing locally |
 | [`web/src/components/results-panel.test.tsx`](web/src/components/results-panel.test.tsx) | Under-$50 disclosure, inactive signup, accessible chart/table, top-three options, and over-$1,000 CTA state | Passing locally |
+| [`web/src/lib/domain/public-report.test.ts`](web/src/lib/domain/public-report.test.ts) | Strict public-report schema and exclusion of private/unrecognized fields | Passing locally |
+| [`web/src/lib/server/report-handler.test.ts`](web/src/lib/server/report-handler.test.ts) | Share request validation, server-side calculation, rate-limit handling, ID format, and stored public projection | Passing locally |
+| [`web/src/lib/server/report-store.test.ts`](web/src/lib/server/report-store.test.ts) | Mocked Supabase insert/read behavior and safe failure handling | Passing locally |
+| [`web/src/lib/server/api-request.test.ts`](web/src/lib/server/api-request.test.ts) | Bounded request parsing and trusted/development client-IP handling | Passing locally |
+| [`web/src/components/share-report-button.test.tsx`](web/src/components/share-report-button.test.tsx) | Explicit share action, success link, and failure feedback | Passing locally |
+| [`web/src/app/r/[id]/shared-report-routes.test.tsx`](web/src/app/r/[id]/shared-report-routes.test.tsx) | Public report page and metadata route behavior | Passing locally |
 
 Manual browser check on 2026-12-16: entered the PDF's sample workload sentence,
 validated a complete line, added an incomplete second line to confirm readable
 validation feedback, then reloaded and confirmed the note and numeric fields
 were restored from local storage.
+
+Manual local browser check on 2026-12-16: created a share link against a local
+in-memory Supabase-compatible stub, opened the public report and JSON endpoint,
+and verified the dynamic PNG OG image plus rendered Open Graph/Twitter metadata.
+This does not verify a real Supabase project or deployed environment.
+
+Final M9 verification on 2026-12-16: 75 tests passed across 17 files; lint,
+type-check, production build, and `git diff --check` passed.

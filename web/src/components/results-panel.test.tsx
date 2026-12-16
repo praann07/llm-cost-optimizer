@@ -43,7 +43,9 @@ describe("ResultsPanel", () => {
 
   it("shows a transparent under-$50 state and an accessible chart alternative", async () => {
     const result = calculateWorkloadCost({ lines: [baseLine] });
-    await act(async () => root.render(<ResultsPanel result={result} />));
+    await act(async () =>
+      root.render(<ResultsPanel result={result} workload={{ lines: [baseLine] }} />),
+    );
 
     expect(container.textContent).toContain("under $50 per month");
     expect(container.textContent).toContain(
@@ -62,13 +64,16 @@ describe("ResultsPanel", () => {
       container.querySelectorAll(".comparison-table tbody tr"),
     ).toHaveLength(3);
     expect(container.textContent).toContain("Illustrative committed-capacity pricing");
+    expect(container.textContent).toContain("Create public share link");
   });
 
   it("prominently flags a baseline estimate above $1,000 per month", async () => {
     const result = calculateWorkloadCost({
       lines: [{ ...baseLine, requestsPerMonth: 100_000 }],
     });
-    await act(async () => root.render(<ResultsPanel result={result} />));
+    await act(async () =>
+      root.render(<ResultsPanel result={result} workload={{ lines: [{ ...baseLine, requestsPerMonth: 100_000 }] }} />),
+    );
 
     expect(container.textContent).toContain("over $1,000 per month");
     expect(
