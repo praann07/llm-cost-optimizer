@@ -10,6 +10,8 @@ The first target is a staff or senior backend/platform engineer at a seed-to-Ser
 
 Use only no-paid-budget channels for the first month: a transparent Show HN launch, a useful technical write-up shared in relevant engineering communities such as r/LocalLLaMA and MLOps Community, and short posts on X that link to a reproducible example rather than a savings claim. Share only where self-promotion is permitted, answer technical questions, and disclose that the app is an estimate—not a benchmark or guaranteed saving. A second channel is guest placement in an engineering newsletter or podcast; pitch a practical checklist on cache/batch/model choice rather than a product advertisement.
 
+For unit-economics comparison, group Show HN, community posts, X updates, and open-source write-ups as one community/content channel. Newsletter or podcast placement is the second channel; Meterline's proposed gateway invitation is the third.
+
 ## First 100 users in 30 days
 
 The target is 100 completed, non-duplicate workload reports, not 100 impressions. Week one: publish a useful sample calculation and invite feedback in one appropriate community. Week two: share an open-source explanation of the lever math and ask two newsletter editors or podcast hosts about a short technical contribution. Week three: publish one worked example per supported provider, with source links and explicit assumptions. Week four: repeat only the channels that produced completed reports, and ask opt-in users what input was confusing. These are planned activities; no outreach or user count is claimed yet.

@@ -21,7 +21,15 @@ Run `npm --prefix web run check:env` to check required settings without printing
 
 ## Screenshots and demo
 
-No product screenshots or demo video exist yet. Add three genuine screenshots from the deployed app and a recorded demo link here after they are captured; do not use mockups as shipped-product evidence.
+These are genuine mobile-width captures of the local production build, taken on 2026-12-16 with the sample workload. They are not deployed screenshots; replace them with captures from the approved live URL before submission. No screenshot uses mocked UI or claims a live service integration.
+
+![Local workload form with the sample values](docs/screenshots/workload-form-local.png)
+
+![Local deterministic results for the sample workload](docs/screenshots/results-summary-local.png)
+
+![Local savings-by-lever chart and data-table alternative](docs/screenshots/lever-breakdown-local.png)
+
+**Demo video link:** [Candidate recording pending]
 
 ## Decisions
 

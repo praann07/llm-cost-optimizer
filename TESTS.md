@@ -10,14 +10,16 @@ public-report allowlisting, mocked report storage, and shared-report route
 rendering, consent-based lead validation and persistence, per-IP lead limits,
 and mocked Resend outcomes.
 
-## Required coverage before submission
+## Coverage status before submission
 
-- At least 12 deterministic cost-engine tests, including a no-double-count
-  invariant.
-- Intake tests for garbage input, prompt injection boundaries, invalid schema
-  output, timeout, rate limit, daily-cap behavior, and AI-disabled manual
-  fallback.
-- Lead-capture privacy and flow tests remain to be added with lead capture.
+The local suite has 87 tests across 21 files, including 18 deterministic
+cost-engine tests and a no-double-count invariant. Intake tests cover malformed
+and oversized input, instruction/data separation, invalid provider output,
+timeouts, rate limits, daily-cap denial, and the AI-disabled manual fallback.
+Lead-consent, private-field storage, public-report allowlisting, and email
+acceptance/error states are tested with mocked services. A passing local suite
+does not verify a live provider, Supabase project, Resend delivery, GitHub
+Actions run, or deployed environment.
 
 ## Run
 
