@@ -8,11 +8,11 @@ the mocked Gemini adapter, atomic rate-limit/daily-cap handling,
 AI-to-manual fallback, connected results rendering, share request validation,
 public-report allowlisting, mocked report storage, and shared-report route
 rendering, consent-based lead validation and persistence, per-IP lead limits,
-and mocked Resend outcomes.
+mocked Resend outcomes, and submission-document/history validation.
 
 ## Coverage status before submission
 
-The local suite has 87 tests across 21 files, including 18 deterministic
+The local suite has 90 tests across 22 files, including 18 deterministic
 cost-engine tests and a no-double-count invariant. Intake tests cover malformed
 and oversized input, instruction/data separation, invalid provider output,
 timeouts, rate limits, daily-cap denial, and the AI-disabled manual fallback.
@@ -26,6 +26,7 @@ Actions run, or deployed environment.
 ```bash
 npm --prefix web test
 npm --prefix web run check:prices
+npm --prefix web run check:submission
 ```
 
 ## Test inventory
@@ -36,6 +37,7 @@ npm --prefix web run check:prices
 | [`web/scripts/check-env.test.mjs`](web/scripts/check-env.test.mjs) | Required/optional variables, format checks, no value disclosure, and ignoring inherited credentials | Passing locally |
 | [`web/src/lib/catalog/catalog.test.ts`](web/src/lib/catalog/catalog.test.ts) | Six providers, official dated price sources, model-tier coverage, and paused Fireworks batch handling | Passing locally |
 | [`web/scripts/check-pricing-freshness.test.mjs`](web/scripts/check-pricing-freshness.test.mjs) | Seven-day boundary, stale rows, future dates, and invalid dates | Passing locally |
+| [`web/scripts/check-submission.test.mjs`](web/scripts/check-submission.test.mjs) | Required-file failure, word counts, and distinct commit dates inside the assignment window | Passing locally |
 | [`web/src/lib/domain/cost-engine.test.ts`](web/src/lib/domain/cost-engine.test.ts) | Baseline pricing, quality gating, length tiers, cache-write assumptions, batch segmentation, routing, capacity scenario, and reconciliation | Passing locally |
 | [`web/src/lib/domain/workload-draft.test.ts`](web/src/lib/domain/workload-draft.test.ts) | Versioned local draft decoding, safe numeric conversion, percentages, and invalid input feedback | Passing locally |
 | [`web/src/lib/domain/intake.test.ts`](web/src/lib/domain/intake.test.ts) | Strict response shape, catalog IDs, unknown values, and inferred-field consistency | Passing locally |
@@ -82,3 +84,10 @@ M11 local hardening checks on 2026-12-16: `npm audit` reported zero
 vulnerabilities; the CSS contrast scan found zero WCAG AA failures; the
 390px browser check confirmed no horizontal document overflow after a
 responsive fix. Deployed Lighthouse scores remain unverified.
+
+M15 local checks on 2026-12-16: all 90 tests passed across 22 files; lint and
+type-check passed; all 21 catalog price rows passed the seven-day freshness
+check. `check:submission` found no missing required documents, word-limit
+failures, or screenshot-link failures, but correctly remains blocked by real
+interviews, candidate self-ratings/hours, unfinished six-day entries, and the
+five-distinct-commit-day requirement. Live CI and deployment remain unverified.

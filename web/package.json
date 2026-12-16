@@ -13,7 +13,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "check:env": "node scripts/check-env.mjs",
-    "check:prices": "node scripts/check-pricing-freshness.mjs"
+    "check:prices": "node scripts/check-pricing-freshness.mjs",
+    "check:submission": "node scripts/check-submission.mjs"
   },
   "dependencies": {
     "next": "15.5.31",

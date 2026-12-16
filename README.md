@@ -45,4 +45,4 @@ The assignment deliverables stay at the repository root. The single working cont
 
 ## Verification
 
-Run `npm --prefix web run lint`, `npm --prefix web run typecheck`, `npm --prefix web test`, `npm --prefix web run build`, and `npm --prefix web run check:prices`. See [`TESTS.md`](TESTS.md) for the current test inventory.
+Run `npm --prefix web run lint`, `npm --prefix web run typecheck`, `npm --prefix web test`, `npm --prefix web run build`, `npm --prefix web run check:prices`, and `npm --prefix web run check:submission`. The submission check intentionally fails until the real interviews, candidate hours/ratings, and five-day commit history are complete. See [`TESTS.md`](TESTS.md) for the current test inventory.
