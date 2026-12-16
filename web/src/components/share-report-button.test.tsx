@@ -60,6 +60,7 @@ describe("ShareReportButton", () => {
     await act(async () => root.render(<ShareReportButton workload={workload} />));
 
     expect(fetcher).not.toHaveBeenCalled();
+    expect(container.querySelector("#lead-email")).toBeNull();
     const createButton = container.querySelector("button");
     expect(createButton?.textContent).toBe("Create public share link");
     if (!createButton) {
@@ -71,6 +72,7 @@ describe("ShareReportButton", () => {
     expect(JSON.parse(requestBody)).toEqual({ workload });
     expect(container.querySelector("a")?.getAttribute("href")).toBe(`/r/${id}`);
     expect(container.textContent).toContain("not contact details");
+    expect(container.querySelector("#lead-email")).not.toBeNull();
   });
 
   it("surfaces report-save failures without clearing the current estimate", async () => {

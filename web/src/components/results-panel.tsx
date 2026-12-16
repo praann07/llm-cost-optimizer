@@ -3,6 +3,7 @@ import type {
   CostEngineResult,
 } from "@/lib/domain/cost-engine";
 import { ShareReportButton } from "@/components/share-report-button";
+import type { LeadIntent } from "@/lib/domain/lead";
 import type { Workload } from "@/lib/domain/workload";
 
 const currency = new Intl.NumberFormat("en-US", {
@@ -248,6 +249,11 @@ export function ResultsPanel({ result, workload }: ResultsPanelProps) {
   const { totals, assumptions } = result;
   const belowMinimumSpend = totals.baselineMonthlyCost < 50;
   const highSpend = totals.baselineMonthlyCost > 1_000;
+  const leadIntent: LeadIntent = belowMinimumSpend
+    ? "price_alert"
+    : highSpend
+      ? "meterline_review"
+      : "report";
 
   return (
     <section aria-labelledby="results-title" className="results-panel" id="results">
@@ -286,7 +292,7 @@ export function ResultsPanel({ result, workload }: ResultsPanelProps) {
         if this monthly workload stays consistent for 12 months.
       </p>
 
-      <ShareReportButton workload={workload} />
+      <ShareReportButton intent={leadIntent} workload={workload} />
 
       {belowMinimumSpend && (
         <aside className="threshold-card threshold-low">
@@ -298,20 +304,10 @@ export function ResultsPanel({ result, workload }: ResultsPanelProps) {
               promise that every lever is available or worthwhile.
             </p>
           </div>
-          <div className="price-alert-placeholder">
-            <label htmlFor="price-alert-email">Price-drop alerts</label>
-            <input
-              autoComplete="email"
-              disabled
-              id="price-alert-email"
-              placeholder="Email signup not live yet"
-              type="email"
-            />
-            <p>
-              Signup is not connected in this preview. No email is collected or
-              saved.
-            </p>
-          </div>
+          <p>
+            Create a share link above to email this report and record interest
+            in future price alerts. Automatic alerts are not live yet.
+          </p>
         </aside>
       )}
 
@@ -325,12 +321,9 @@ export function ResultsPanel({ result, workload }: ResultsPanelProps) {
               operational trade-offs before you change production traffic.
             </p>
           </div>
-          <div className="meterline-cta-action">
-            <button className="button button-primary" disabled type="button">
-              Request a Meterline review
-            </button>
-            <p>Contact requests are not connected in this preview.</p>
-          </div>
+          <a className="button button-primary meterline-review-link" href="#share-report">
+            Create a report and request a review
+          </a>
         </aside>
       )}
 

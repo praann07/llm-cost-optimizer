@@ -49,11 +49,8 @@ describe("ResultsPanel", () => {
 
     expect(container.textContent).toContain("under $50 per month");
     expect(container.textContent).toContain(
-      "No email is collected or saved.",
+      "Automatic alerts are not live yet.",
     );
-    expect(
-      container.querySelector<HTMLInputElement>("#price-alert-email")?.disabled,
-    ).toBe(true);
     expect(container.querySelector('svg[role="img"]')).not.toBeNull();
     expect(
       Array.from(container.querySelectorAll("table caption")).some((caption) =>
@@ -77,9 +74,9 @@ describe("ResultsPanel", () => {
 
     expect(container.textContent).toContain("over $1,000 per month");
     expect(
-      container.querySelector<HTMLButtonElement>(".threshold-high button")
-        ?.disabled,
-    ).toBe(true);
+      container.querySelector<HTMLAnchorElement>(".threshold-high a")?.href,
+    ).toContain("#share-report");
+    expect(container.textContent).toContain("Create a report and request a review");
     expect(container.textContent).not.toContain("under $50 per month");
   });
 });

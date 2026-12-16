@@ -3,13 +3,21 @@
 import { useState } from "react";
 import Link from "next/link";
 import { reportShareResponseSchema } from "@/lib/domain/public-report";
+import { LeadCaptureForm } from "@/components/lead-capture-form";
+import type { LeadIntent } from "@/lib/domain/lead";
 import type { Workload } from "@/lib/domain/workload";
 
 type ShareState =
   | { kind: "idle" | "saving" | "error" }
-  | { kind: "saved" | "copied" | "copy-error"; href: string };
+  | { kind: "saved" | "copied" | "copy-error"; href: string; id: string };
 
-export function ShareReportButton({ workload }: { workload: Workload }) {
+export function ShareReportButton({
+  workload,
+  intent = "report",
+}: {
+  workload: Workload;
+  intent?: LeadIntent;
+}) {
   const [state, setState] = useState<ShareState>({ kind: "idle" });
 
   const createLink = async () => {
@@ -26,7 +34,11 @@ export function ShareReportButton({ workload }: { workload: Workload }) {
         setState({ kind: "error" });
         return;
       }
-      setState({ kind: "saved", href: parsed.data.href });
+      setState({
+        kind: "saved",
+        href: parsed.data.href,
+        id: parsed.data.id,
+      });
     } catch {
       setState({ kind: "error" });
     }
@@ -44,14 +56,14 @@ export function ShareReportButton({ workload }: { workload: Workload }) {
       await navigator.clipboard.writeText(
         new URL(state.href, window.location.origin).toString(),
       );
-      setState({ kind: "copied", href: state.href });
+      setState({ kind: "copied", href: state.href, id: state.id });
     } catch {
-      setState({ kind: "copy-error", href: state.href });
+      setState({ kind: "copy-error", href: state.href, id: state.id });
     }
   };
 
   return (
-    <div className="share-report">
+    <div className="share-report" id="share-report" tabIndex={-1}>
       {state.kind !== "saved" &&
         state.kind !== "copied" &&
         state.kind !== "copy-error" && (
@@ -87,6 +99,11 @@ export function ShareReportButton({ workload }: { workload: Workload }) {
                 : "Copy link"}
           </button>
         </div>
+      ) : null}
+      {state.kind === "saved" ||
+      state.kind === "copied" ||
+      state.kind === "copy-error" ? (
+        <LeadCaptureForm intent={intent} reportId={state.id} />
       ) : null}
       {state.kind === "error" && (
         <p className="share-report-error" role="alert">

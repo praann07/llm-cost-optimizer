@@ -828,6 +828,70 @@ a:focus-visible {
   color: #8d3f32;
 }
 
+.lead-capture-form {
+  display: grid;
+  width: min(100%, 560px);
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fcfbf6;
+}
+
+.lead-capture-form h3,
+.lead-capture-form p {
+  margin: 0;
+}
+
+.lead-capture-form h3 {
+  font-size: 15px;
+}
+
+.lead-capture-form > div:first-child p,
+.lead-capture-status,
+.lead-capture-error {
+  margin-top: 5px;
+  color: #536258;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.lead-capture-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.lead-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  color: #46564b;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.lead-consent input {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  accent-color: #405f44;
+}
+
+.lead-capture-form .button {
+  justify-self: start;
+}
+
+.lead-capture-error {
+  color: #8d3f32;
+}
+
+.meterline-review-link {
+  display: inline-flex;
+  align-items: center;
+  text-align: center;
+  text-decoration: none;
+}
+
 .shared-report-page {
   width: min(100% - 48px, 1040px);
   margin: 0 auto;
@@ -1009,38 +1073,6 @@ a:focus-visible {
   color: #5b665d;
   font-size: 11px;
   line-height: 1.6;
-}
-
-.price-alert-placeholder,
-.meterline-cta-action {
-  display: grid;
-  gap: 8px;
-}
-
-.price-alert-placeholder label {
-  color: #34463d;
-  font-size: 11px;
-  font-weight: 700;
-}
-
-.price-alert-placeholder input {
-  min-height: 40px;
-  padding: 0 10px;
-  border: 1px solid #d5d9ce;
-  border-radius: 6px;
-  background: #fff;
-  font: inherit;
-  font-size: 11px;
-}
-
-.price-alert-placeholder p,
-.meterline-cta-action p {
-  font-size: 10px;
-}
-
-.meterline-cta-action .button:disabled {
-  color: #fff;
-  opacity: 0.75;
 }
 
 .results-section,
@@ -1558,6 +1590,11 @@ a:focus-visible {
   .share-report-success {
     align-items: flex-start;
     flex-direction: column;
+    flex-wrap: nowrap;
+  }
+
+  .lead-capture-fields {
+    grid-template-columns: 1fr;
   }
 
   .summary-card {
