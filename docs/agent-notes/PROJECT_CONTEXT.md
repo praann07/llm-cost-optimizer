@@ -87,23 +87,23 @@ Only the Supabase URL and server key are required for database operations. Resen
 
 ### Interview outreach drafts
 
-No outreach has been sent. Candidate sends these drafts and conducts the calls; never record a planned question as an answer.
+No outreach has been sent. Candidate sends these drafts and conducts the calls; never record a planned question as an answer. Assumption for this kit: a 10–15 minute problem-discovery call with someone who pays for LLM APIs. Take notes; do not record unless the participant explicitly agrees.
 
-**Warm contact:** “Hi [name] — I’m building a small tool for engineers who pay for LLM APIs, as part of a take-home project. Could I ask you five questions about how your team tracks model/API spend in a 10–15 minute call? I’m interested in your actual workflow, not trying to sell anything. I’ll only quote you with your permission and can keep your notes anonymous. Would [two time options] work?”
+**Warm contact:** “Hi [name] — I’m working on a web-development take-home about understanding LLM API costs. Could I ask you five questions about how your team reviews that spend in a 10–15 minute call? I’m interested in what you actually do, not trying to sell anything. I’ll keep notes anonymous and only use exact quotes with your permission. Would [two time options] work?”
 
-**Community contact:** “Hi [name] — your work on [specific public project/post] caught my eye. I’m researching how teams decide whether to change LLM models or use caching/batch pricing. Would you be open to a 10–15 minute research chat? No product pitch; I’m looking for what you actually do today. I’ll ask permission before recording or quoting anything.”
+**Community contact:** “Hi [name] — I saw your [specific public project/post] about [relevant detail]. I’m researching how teams understand and manage LLM API spend for a student take-home. Would you be open to a 10–15 minute chat about your recent workflow? No product pitch; I’ll take anonymous notes and ask before using any direct quote. No need to share confidential prompts, customer data, or exact spend.”
 
-**Five-question script:**
+**15-minute script:** Opening (1 minute): “Thanks for your time. This is for a student project, not a sales call. I’ll take notes, won’t record unless you explicitly agree, and won’t use your name or exact quotes without permission. Please don’t share confidential prompts, keys, or customer data. Is it okay to continue and, separately, may I use anonymous exact quotes in my write-up?”
 
-1. What LLM-powered feature or workflow does your team run, and what is your role in it?
-2. How do you currently understand the monthly LLM bill and which workloads drive it?
-3. Tell me about the last time the bill, model choice, or latency caused a problem. What did you do?
-4. How do you decide whether a cheaper model, prompt caching, or batch processing is acceptable? What evidence do you need?
-5. If you could change one thing about that process, what would it be? May I quote this answer anonymously in my project write-up?
+1. What is your role, and where does your team's LLM usage fit into your work?
+2. Tell me about the most recent time you reviewed your team's LLM API spend. What prompted it, and what did you do?
+3. How did you work out which workloads or models drove that spend? What tools or people were involved?
+4. Tell me about the most recent cost-related change you evaluated or made. How did you judge its impact, and what happened?
+5. After that review or change, what remained uncertain or time-consuming? What did you do next?
 
-Use neutral follow-ups (“what happened next?” / “how do you know?”). Do not ask for confidential prompts, keys, or customer data. Ask consent before recording or quoting.
+Use neutral probes only as needed: “What happened next?”, “Can you give me a recent example?”, and “How did you know?”. If there was no cost-related change, record that without suggesting caching, batch, routing, or model downgrade. Close (1 minute): ask whether anything important was missed and whether follow-up is okay. Thank the participant; do not promise a product change.
 
-**Private notes template:** date/duration; participant initials, role, and company stage; approximate monthly spend only if volunteered; recording consent; notes in the participant's words; three verbatim quotes only with permission; surprising finding; product implication; candidate-sent follow-up. Candidate keeps raw notes private until sharing them for structuring.
+**Private notes template:** Use one entry in `CUSTOMER_CONVERSATIONS.md` per real call. Record date/duration, initials, role/company stage, spend only if volunteered, recording and quote-use consent, concrete recent behavior, three exact quotes if captured and approved, the most surprising finding, and one product implication. Keep raw notes private until the candidate chooses to share them for structuring. If a quote was not captured or approved, say so; never reconstruct it from memory or invent it.
 
 ## Verification commands
 
