@@ -1,102 +1,178 @@
-import Image from "next/image";
+const principles = [
+  {
+    number: "01",
+    title: "Ground every number",
+    description:
+      "Compare provider prices with their source and verification date in view.",
+  },
+  {
+    number: "02",
+    title: "Keep the math explainable",
+    description:
+      "See model fit, caching, batching, and routing as separate assumptions.",
+  },
+  {
+    number: "03",
+    title: "Stay in control",
+    description:
+      "Review any AI-drafted workload details before they are used in a calculation.",
+  },
+];
+
+const workflow = [
+  {
+    number: "01",
+    title: "Describe the workload",
+    detail: "Volume, token sizes, and quality needs",
+  },
+  {
+    number: "02",
+    title: "Compare eligible models",
+    detail: "Options grounded in task requirements",
+  },
+  {
+    number: "03",
+    title: "Inspect each lever",
+    detail: "Assumptions shown, savings not stacked twice",
+  },
+];
+
+function ArrowIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      className="arrow-icon"
+      fill="none"
+      viewBox="0 0 20 20"
+    >
+      <path d="M4.25 10h11.5m-4.75-4.75L15.75 10 11 14.75" />
+    </svg>
+  );
+}
 
 export default function Home() {
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+    <div className="page-shell" id="top">
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
+      <header className="site-header">
+        <a aria-label="Meterline Cost Optimizer home" className="wordmark" href="#top">
+          <span aria-hidden="true" className="brand-mark">
+            <span />
+            <span />
+            <span />
+          </span>
+          <span className="wordmark-copy">
+            <strong>meterline</strong>
+            <span>LLM COST OPTIMIZER</span>
+          </span>
+        </a>
+
+        <nav aria-label="Main navigation" className="main-nav">
+          <a href="#method">How it works</a>
+          <a href="#principles">Our principles</a>
+          <a className="nav-status" href="#build-status">
+            <span aria-hidden="true" className="status-dot" />
+            Early build
           </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
-        </div>
+        </nav>
+      </header>
+
+      <main id="main">
+        <section aria-labelledby="hero-title" className="hero">
+          <div className="hero-copy">
+            <p className="eyebrow">
+              <span aria-hidden="true" className="eyebrow-mark" />
+              COST CLARITY FOR THE AI STACK
+            </p>
+            <h1 id="hero-title">
+              Get more from every <span>token.</span>
+            </h1>
+            <p className="hero-description">
+              Understand what your LLM workload costs today, then explore
+              practical ways to lower the bill without guessing at quality.
+            </p>
+            <div className="hero-actions">
+              <a className="button button-primary" href="#method">
+                Explore the method
+                <ArrowIcon />
+              </a>
+              <span className="hero-note">Manual-first. No account needed.</span>
+            </div>
+            <div aria-label="Product principles" className="hero-proof">
+              <span>Deterministic cost math</span>
+              <span>Visible assumptions</span>
+              <span>AI only for intake</span>
+            </div>
+          </div>
+
+          <aside aria-labelledby="workflow-title" className="workflow-card">
+            <div className="card-topline">
+              <span className="card-kicker">THE ANALYSIS FLOW</span>
+              <span className="card-index">M / 01</span>
+            </div>
+            <h2 id="workflow-title">Clarity before change.</h2>
+            <p className="workflow-intro">
+              A cost decision should be easy to follow from workload to
+              recommendation.
+            </p>
+            <ol className="workflow-list">
+              {workflow.map((step) => (
+                <li className="workflow-step" key={step.number}>
+                  <span aria-hidden="true" className="step-number">
+                    {step.number}
+                  </span>
+                  <span className="step-copy">
+                    <strong>{step.title}</strong>
+                    <span>{step.detail}</span>
+                  </span>
+                  <span aria-hidden="true" className="step-check">
+                    +
+                  </span>
+                </li>
+              ))}
+            </ol>
+            <div className="workflow-foot">
+              <span aria-hidden="true" className="foot-spark">
+                ✳
+              </span>
+              <p>Source-backed estimates. No black-box savings claims.</p>
+            </div>
+          </aside>
+        </section>
+
+        <section aria-labelledby="method-title" className="method-section" id="method">
+          <div className="section-heading">
+            <p className="eyebrow">A BETTER WAY TO EVALUATE SPEND</p>
+            <h2 id="method-title">Know what changes the bill.</h2>
+            <p>
+              A useful estimate makes its reasoning visible, so you can decide
+              which trade-offs make sense for your workload.
+            </p>
+          </div>
+
+          <div className="principle-grid" id="principles">
+            {principles.map((principle) => (
+              <article className="principle-card" key={principle.number}>
+                <span aria-hidden="true" className="principle-number">
+                  {principle.number}
+                </span>
+                <h3>{principle.title}</h3>
+                <p>{principle.description}</p>
+              </article>
+            ))}
+          </div>
+        </section>
       </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
+
+      <footer className="site-footer" id="build-status">
+        <span className="footer-brand">meterline / cost optimizer</span>
+        <span className="footer-status">
+          Early build <span aria-hidden="true">·</span> Workload form and
+          calculation engine in progress
+        </span>
       </footer>
     </div>
   );

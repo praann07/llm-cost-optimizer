@@ -38,6 +38,14 @@ Word limits and formats are in the PDF: `GTM.md` and `UNIT_ECONOMICS.md` 300–7
 - Resend requires a verified sending domain for recipients other than the account owner's address. Use only DNS values supplied by the Resend dashboard; do not guess them.
 - `web/` is the Next.js application. Root Markdown files are submission artifacts; `docs/agent-notes/PROJECT_CONTEXT.md` is the only working-notes file; `docs/superpowers/specs/` contains the design; `docs/superpowers/plans/` contains the single implementation plan.
 
+## Implementation conventions
+
+- Keep application code under `web/src/`; use the `@/` import alias and colocate focused tests with the modules they cover.
+- Use strict TypeScript without `any` or unexplained suppression comments. Keep cost-engine functions pure and intake parsing protected by Zod schemas.
+- Use semantic HTML, visible keyboard focus, accessible names, and at least 4.5:1 text contrast.
+- Run `npm --prefix web run lint`, `npm --prefix web run typecheck`, `npm --prefix web test`, and `npm --prefix web run build` for applicable changes.
+- Use small Conventional Commits on `main`; never push or deploy without the candidate's explicit approval.
+
 ## Cost and model rules
 
 - Support OpenAI, Anthropic, Google Gemini, Mistral, DeepSeek, and at least one hosted open-weight model; include flagship, mid-tier, and small options per provider.
@@ -110,7 +118,7 @@ Before calling a feature done: run its targeted tests, full lint/typecheck/test/
 ## Current state and handoff
 
 - The initial repository was documentation-only. `web/` is now scaffolded with Next.js 15.5, React, TypeScript strict, Tailwind, Vitest, ESLint, Zod, and a PostCSS security override.
-- The workload Zod schema and four focused tests exist. Test, lint, type-check, dependency audit, and production build passed before the latest documentation consolidation; rerun verification after the consolidation.
+- The workload Zod schema and four focused tests exist. The landing shell replaces the generated starter page, and `.github/workflows/ci.yml` runs lint, type-check, and tests for pushes to `main` and pull requests. The local CI-equivalent commands and production build pass; no GitHub run or live deployment is claimed.
 - No prices or quality placements are yet in the runtime catalog. No backend migration, intake endpoint, results engine, live deployment, interviews, real email, or screenshots are claimed.
 - Keep all work on `main`; commit small, meaningful Conventional Commits with the required Copilot co-author trailer. Do not push without approval.
 

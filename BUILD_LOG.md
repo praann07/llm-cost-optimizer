@@ -4,10 +4,10 @@ Hours are placeholders for candidate confirmation. Entries must be reconciled wi
 
 ## Day 1 — 2026-12-16
 **Hours worked:** [Candidate confirmation required]
-**Shipped today:** Assignment reviewed; working notes moved under `docs/agent-notes`; root deliverable and app foundation work started. Confirm against today's final commit.
-**Learned:** The assignment's exact deliverable list and formats take precedence over earlier notes.
-**Stuck on:** Push and Vercel deployment await standing approval/access; pricing research and app-name choice need candidate review.
-**Tomorrow:** Complete the foundation verification and continue with sourced catalog and cost-engine tests.
+**Shipped today:** Consolidated working notes into one canonical context and one implementation plan; scaffolded the strict Next.js app and workload schema/tests; added the landing shell and CI workflow.
+**Learned:** Keep assignment-required deliverables distinct while consolidating internal notes; local CI checks do not substitute for a GitHub result.
+**Stuck on:** GitHub CI confirmation and Vercel deployment await explicit approval/access; pricing and app-name collision checks remain.
+**Tomorrow:** Build the environment checker and Supabase migration, then continue with official pricing research and deterministic engine tests.
 
 ## Day 2 — 2026-12-17
 **Hours worked:** [Candidate confirmation required]
