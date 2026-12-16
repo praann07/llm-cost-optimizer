@@ -1,0 +1,16 @@
+node_modules/
+.next/
+.vercel/
+dist/
+build/
+.env
+.env.*
+!.env.example
+.env.local
+*.pem
+*.key
+*.secret
+coverage/
+*.log
+.DS_Store
+Thumbs.db
