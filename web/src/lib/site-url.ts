@@ -1,6 +1,8 @@
-export function getAppUrl(): URL {
-  const configuredUrl = process.env.APP_URL?.trim();
-  const deploymentUrl = process.env.VERCEL_URL?.trim();
+export function getAppUrl(
+  environment: Readonly<Record<string, string | undefined>> = process.env,
+): URL {
+  const configuredUrl = environment.APP_URL?.trim();
+  const deploymentUrl = environment.VERCEL_URL?.trim();
   const source =
     configuredUrl ||
     (deploymentUrl ? `https://${deploymentUrl}` : "http://localhost:3000");
