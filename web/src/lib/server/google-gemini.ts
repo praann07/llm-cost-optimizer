@@ -21,8 +21,54 @@ Use only providerId and modelId values from this catalog: ${JSON.stringify(suppo
 Valid inferredFields are: ${JSON.stringify(INFERRED_FIELD_NAMES)}.
 Use null for anything not stated or safely inferable. For values directly stated, do not list the field in inferredFields. If you infer a non-null value, list its exact field name in inferredFields. Never invent token counts, provider or model IDs, prices, cost estimates, or savings. Return one line per distinct workload, maximum 10 lines.`;
 
+// Conservative planning rates (USD per 1M tokens) used only for the daily spend
+// guard. Cohere uses its published Command R+ list price; the NVIDIA NIM hosted
+// endpoint is free-tier but is metered at an assumed rate so the cap stays safe.
+const PROVIDER_RATES = {
+  cohere: { inputUsdPerMillion: 2.5, outputUsdPerMillion: 10 },
+  nvidia: { inputUsdPerMillion: 1, outputUsdPerMillion: 1 },
+} as const;
+const MAX_OUTPUT_TOKENS = 1200;
+
+function estimateCostUsd(
+  provider: keyof typeof PROVIDER_RATES,
+  inputTokens: number,
+  outputTokens: number,
+): number {
+  const rate = PROVIDER_RATES[provider];
+  const cost =
+    (inputTokens * rate.inputUsdPerMillion +
+      outputTokens * rate.outputUsdPerMillion) /
+    1_000_000;
+  return Math.ceil(cost * 1_000_000) / 1_000_000;
+}
+
+// Worst case when a provider omits usage: assume about two characters per input
+// token and a fully used output budget.
+function worstCaseCostUsd(
+  provider: keyof typeof PROVIDER_RATES,
+  description: string,
+): number {
+  const inputTokens = Math.ceil(
+    (INTAKE_INSTRUCTIONS.length + JSON.stringify(description).length) / 2,
+  );
+  return estimateCostUsd(provider, inputTokens, MAX_OUTPUT_TOKENS);
+}
+
+export function worstCaseIntakeCostUsd(description: string): number {
+  return Math.max(
+    worstCaseCostUsd("cohere", description),
+    worstCaseCostUsd("nvidia", description),
+  );
+}
+
 export class GeminiIntakeError extends Error {
-  constructor(readonly kind: "timeout" | "provider") {
+  // billable: the provider accepted the request and may have charged for it, so
+  // the caller must not retry against a second provider.
+  constructor(
+    readonly kind: "timeout" | "provider",
+    readonly billable = false,
+  ) {
     super(kind === "timeout" ? "Intake provider timed out." : "Intake provider failed.");
     this.name = "GeminiIntakeError";
   }
@@ -32,6 +78,8 @@ export type GeminiIntakeResult = {
   text: string;
   inputTokens: number;
   outputTokens: number;
+  // Spend to record against the daily cap; never below the usage-based cost.
+  costUsd: number;
 };
 
 // ── Cohere adapter ────────────────────────────────────────────────────────────
@@ -72,7 +120,7 @@ async function callCohere(
         preamble: INTAKE_INSTRUCTIONS,
         message: JSON.stringify(description),
         temperature: 0,
-        max_tokens: 1200,
+        max_tokens: MAX_OUTPUT_TOKENS,
       }),
       signal: AbortSignal.timeout(10_000),
       cache: "no-store",
@@ -93,16 +141,23 @@ async function callCohere(
   try {
     payload = await response.json();
   } catch {
-    throw new GeminiIntakeError("provider");
+    throw new GeminiIntakeError("provider", true);
   }
 
   const parsed = cohereResponseSchema.safeParse(payload);
-  if (!parsed.success || !parsed.data.text) throw new GeminiIntakeError("provider");
+  if (!parsed.success || !parsed.data.text) {
+    throw new GeminiIntakeError("provider", true);
+  }
 
+  const tokens = parsed.data.meta?.tokens;
+  const worstCase = worstCaseCostUsd("cohere", description);
   return {
     text: parsed.data.text,
-    inputTokens: parsed.data.meta?.tokens?.input_tokens ?? 0,
-    outputTokens: parsed.data.meta?.tokens?.output_tokens ?? 0,
+    inputTokens: tokens?.input_tokens ?? 0,
+    outputTokens: tokens?.output_tokens ?? 0,
+    costUsd: tokens
+      ? estimateCostUsd("cohere", tokens.input_tokens, tokens.output_tokens)
+      : worstCase,
   };
 }
 
@@ -149,7 +204,7 @@ async function callNvidia(
             { role: "user", content: JSON.stringify(description) },
           ],
           temperature: 0,
-          max_tokens: 1200,
+          max_tokens: MAX_OUTPUT_TOKENS,
         }),
         signal: AbortSignal.timeout(10_000),
         cache: "no-store",
@@ -171,23 +226,28 @@ async function callNvidia(
   try {
     payload = await response.json();
   } catch {
-    throw new GeminiIntakeError("provider");
+    throw new GeminiIntakeError("provider", true);
   }
 
   const parsed = nvidiaResponseSchema.safeParse(payload);
-  if (!parsed.success) throw new GeminiIntakeError("provider");
+  if (!parsed.success) throw new GeminiIntakeError("provider", true);
 
   const text = parsed.data.choices[0].message.content;
-  if (!text) throw new GeminiIntakeError("provider");
+  if (!text) throw new GeminiIntakeError("provider", true);
 
+  const usage = parsed.data.usage;
   return {
     text,
-    inputTokens: parsed.data.usage?.prompt_tokens ?? 0,
-    outputTokens: parsed.data.usage?.completion_tokens ?? 0,
+    inputTokens: usage?.prompt_tokens ?? 0,
+    outputTokens: usage?.completion_tokens ?? 0,
+    costUsd: usage
+      ? estimateCostUsd("nvidia", usage.prompt_tokens, usage.completion_tokens)
+      : worstCaseCostUsd("nvidia", description),
   };
 }
 
-// ── Public entry point — tries Cohere first, falls back to NVIDIA NIM ─────────
+// ── Public entry point — tries Cohere first, falls back to NVIDIA NIM when
+// Cohere fails without having accepted the request ───────────────────────────
 
 export async function generateGeminiIntake(
   description: string,
@@ -200,10 +260,14 @@ export async function generateGeminiIntake(
     try {
       return await callCohere(description, cohereKey, fetcher);
     } catch (error) {
-      if (error instanceof GeminiIntakeError && error.kind === "timeout") {
+      // A timeout or an accepted-but-unusable response may already be billed, so
+      // only unbilled failures (transport errors, non-2xx) fall back to NVIDIA.
+      if (
+        error instanceof GeminiIntakeError &&
+        (error.kind === "timeout" || error.billable)
+      ) {
         throw error;
       }
-      // provider error — fall through to NVIDIA
     }
   }
 

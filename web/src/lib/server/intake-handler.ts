@@ -1,9 +1,7 @@
 import { z } from "zod";
-import { modelCatalog } from "@/lib/catalog/catalog";
 import { intakeDraftSchema } from "@/lib/domain/intake";
 import { getClientIp, readBoundedRequestBody } from "@/lib/server/api-request";
 import {
-  GEMINI_MODEL_ID,
   GeminiIntakeError,
   generateGeminiIntake,
   type GeminiIntakeResult,
@@ -46,32 +44,6 @@ function jsonResponse(
       "X-Content-Type-Options": "nosniff",
     },
   });
-}
-
-function calculateIntakeCostUsd(
-  inputTokens: number,
-  outputTokens: number,
-): number {
-  const model = modelCatalog.providers
-    .find((provider) => provider.id === "google")
-    ?.models.find((candidate) => candidate.id === GEMINI_MODEL_ID);
-  const price = model?.priceTiers.find(
-    (tier) =>
-      inputTokens >= tier.minInputTokens &&
-      (tier.maxInputTokens === null || inputTokens <= tier.maxInputTokens),
-  );
-  if (!price) {
-    throw new ApiGuardUnavailableError();
-  }
-
-  const rawCost =
-    (inputTokens * price.inputUsdPerMillion +
-      outputTokens * price.outputUsdPerMillion) /
-    1_000_000;
-  if (!Number.isFinite(rawCost) || rawCost < 0) {
-    throw new ApiGuardUnavailableError();
-  }
-  return Math.ceil(rawCost * 1_000_000) / 1_000_000;
 }
 
 export function createIntakePostHandler(
@@ -157,10 +129,12 @@ export function createIntakePostHandler(
         output = null;
       }
       const parsedOutput = intakeDraftSchema.safeParse(output);
-      const actualSpendUsd = calculateIntakeCostUsd(
-        generated.inputTokens,
-        generated.outputTokens,
-      );
+      if (!Number.isFinite(generated.costUsd) || generated.costUsd < 0) {
+        throw new ApiGuardUnavailableError();
+      }
+      // Never settle below the cost the adapter reports; the reservation is the
+      // ceiling the database accepts, so a larger cost is recorded at the ceiling.
+      const actualSpendUsd = Math.min(generated.costUsd, MAX_RESERVED_SPEND_USD);
       const settled = await settleIntakeSpend(
         database,
         reservationId,

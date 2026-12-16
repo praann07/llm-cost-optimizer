@@ -89,6 +89,7 @@ describe("POST /api/intake handler", () => {
       text: JSON.stringify(validOutput()),
       inputTokens: 123,
       outputTokens: 31,
+      costUsd: 0.0006,
     }));
     const handler = createIntakePostHandler({
       env: environment,
@@ -223,6 +224,7 @@ describe("POST /api/intake handler", () => {
         text: JSON.stringify({ ...validOutput(), email: "private@example.com" }),
         inputTokens: 123,
         outputTokens: 31,
+        costUsd: 0.0006,
       })),
     });
     const malformedResponse = await malformedHandler(
