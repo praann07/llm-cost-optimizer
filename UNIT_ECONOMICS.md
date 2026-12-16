@@ -1,38 +1,27 @@
 # Unit Economics
 
-**Status:** Scenario model only. Every number below is an explicit assumption, not Meterline data or an observed conversion.
+**Status:** Scenario model only: no revenue, conversion, infrastructure bill, or customer outcome is observed. Commercial inputs are assumptions; engine outputs are not customer invoices.
 
-## Assumptions
+## Calculator economics and engine example
 
-Assume a converted Meterline customer signs a $24,000 annual committed-capacity contract and produces 70% gross margin. Annual gross profit is therefore `$24,000 × 70% = $16,800`. To leave room for sales and support, assume a maximum first-year acquisition cost of $5,000; this is a planning ceiling, not a quoted Meterline CAC.
+The calculator is planned as a free lead-generation tool; it has no user price or subscription revenue. Manual entry and deterministic calculation make no model calls. Optional intake reserves at most $0.02 per request against the enforced $5 UTC-day cap. At the full reservation, that cap permits at most 250 reservations in a day (`$5 ÷ $0.02`); this is a limit, not expected usage or a cost forecast.
 
-The GTM plan uses three channels and assigns an assumed fully loaded labor value of $50/hour. Community publishing and support: 10 hours ($500), expected to produce 100 completed reports, or $5/report. A technical newsletter/podcast contribution: 8 hours ($400), expected to produce 40 reports, or $10/report. A Meterline-only gateway invitation: 5 hours ($250), expected to produce 25 reports, or $10/report. These yields and costs must be replaced with actual time and funnel data; no paid media is assumed.
+For a reproducible engine example, use the app's initial line: 1,000 requests/month, 1,200 input tokens and 300 output tokens/request, chat, “good enough,” OpenAI GPT-6.3 Astra, and zero cache or batch share. The catalog row checked 2026-12-16 prices the selected prompt-length tier at $8 input and $40 output per million tokens. Baseline is `(1,000 × 1,200 × $8 + 1,000 × 300 × $40) ÷ 1,000,000 = $21.60/month`. The deterministic engine selects DeepSeek V4.1 Flash 1214 hosted by Fireworks at $0.36/month. Its mid-tier placement is a catalog judgment, not independent task-benchmark evidence or a quality-equivalence guarantee. Modeled savings are $21.24/month, or $254.88 annualized if usage is unchanged: a 98.3% modeled reduction. This is one catalog-driven scenario, not measured customer savings or a guarantee. Source data is in [`catalog.json`](web/src/lib/catalog/catalog.json); calculation and assumptions are in [`cost-engine.ts`](web/src/lib/domain/cost-engine.ts).
 
-## Funnel and break-even
+## Engine assumptions
 
-Assume 2% of completed reports lead to a qualified call and 20% of those calls become customers. The implied report-to-customer conversion is `2% × 20% = 0.4%`, or one customer per 250 completed reports. At the channel cost assumptions above, report-sourced acquisition cost is `$5 × 250 = $1,250` for communities and `$10 × 250 = $2,500` for either partner content or the gateway channel. This excludes seller labor after the call, so the $5,000 cap is not guaranteed by the calculator funnel alone.
+Savings stages: downgrade by one tier (never below the quality floor), caching, batch, then routing. Each lever is measured against the prior stage; the stages must reconcile to total savings. Catalog price tiers follow input length, and provider cache/batch rules apply only when listed and supported. Cache assumes one cheapest-TTL write per qualifying non-batch stream, then hits on later repeated-prefix tokens; expiry and misses are not modeled. Batch and cached requests are disjoint. Routing assumes 20% of non-batched classification/extraction or summarization traffic moves to an available small tier only when “cheapest that works” permits it. The flat 20% Meterline committed-capacity scenario is separate, calculated on optimized cost, excluded from ordinary savings, and is not a provider quote. These assumptions appear with results.
 
-## $1M ARR scenario
+## Downstream Meterline scenario
 
-At $24,000 ARR per customer, 42 customers represent `$1,008,000 ARR`. At a 0.4% report-to-customer rate, the funnel needs `42 / 0.004 = 10,500` completed reports over 18 months, or about 584 reports per month. That is a stretch scenario, not a forecast. It requires the public tool to earn repeat community distribution, partner placements to convert, Meterline's gateway channel to be available, 2% of reports to qualify for calls, and 20% call close rate to hold. If actual completion-to-call conversion stays below 1% after 500 completed reports, revisit the offer and targeting before increasing acquisition volume.
+The calculator itself has no assumed revenue. To illustrate possible downstream economics only, assume a Meterline customer contract of $24,000 annual recurring revenue (ARR) and 70% gross margin. That implies `$24,000 × 70% = $16,800` annual gross profit. Assume a $5,000 first-year acquisition-cost ceiling; this is a planning limit, not a Meterline quote or measured CAC.
 
-## Calculator cost model
+Use an assumed fully loaded labor value of $50/hour. Community publishing and support: 10 hours = $500, with an assumed 100 completed reports, or $5/report. A technical newsletter/podcast contribution: 8 hours = $400, with 40 reports, or $10/report. A Meterline-only gateway invitation: 5 hours = $250, with 25 reports, or $10/report. These yields and labor inputs are untested planning assumptions; no outreach or gateway campaign has run.
 
-The calculator reports modeled LLM spend, not Meterline revenue or customer
-profit. Baseline spend is monthly request volume multiplied by the per-request
-input and output token costs from the catalog row selected by prompt length.
-The deterministic lever order is model downgrade, prompt caching, batch,
-easy-task routing, then the separate Meterline committed-capacity scenario.
-Each stage reports its incremental savings and the engine checks that baseline
-minus final modeled spend equals the sum of those savings.
+Assume 2% of completed reports become qualified calls and 20% of calls become customers: `2% × 20% = 0.4%`, or 1 customer per 250 reports. Before sales/support labor, report-sourced acquisition cost is `$5 × 250 = $1,250` at $5/report or `$10 × 250 = $2,500` at $10/report. These are not full CAC figures.
 
-Caching assumes one initial write per qualifying request stream, chooses the
-least expensive listed write TTL, and charges reads for later repeated-prefix
-tokens; expiration and cache misses are not modeled.
-Batch-eligible requests and cache-priced requests are separate segments, so the
-engine does not stack discounts on the same traffic. It routes 20% of
-non-batched classification/extraction or summarisation requests only when the
-workload permits the small tier. A flat 20% committed-capacity assumption is
-shown separately and is excluded from ordinary modeled savings. These are
-scenario assumptions, not measured customer outcomes or a guarantee of
-provider cache hits.
+At $24,000 ARR, 42 customers equal `$1,008,000 ARR`. The assumed 0.4% conversion needs 10,500 reports over 18 months (about 584/month): a stretch scenario, not a forecast. Reassess after 500 valid reports; below 1% completion-to-call, revise the offer before scaling.
+
+## Exclusions
+
+Hosting, database, transactional email, support, and payment costs are not included because no live invoices or currently verified service prices are available. Resend pricing and domain readiness must be verified before sending; until a domain is verified, test only to the account owner's address. Do not treat the $5 intake budget as total operating cost.

@@ -4,13 +4,13 @@
 
 **Headline (9 words):** Cut LLM spend without guessing which models can work.
 
-**Subheadline (20 words):** Compare your current workload with sourced model, caching, batching, and routing scenarios—then review every assumption before acting.
+**Subheadline (18 words):** Compare your current workload with sourced model, caching, batching, and routing scenarios, then review every assumption before acting.
 
 **Primary CTA:** Analyze my workload
 
 ## Social proof
 
-**Mocked example—not a real customer quote:** “A sample workload report can show where estimates come from and which assumptions affect the result.”
+**Social proof:** No customer testimonials are available. Show the real sample report with its price sources, model assumptions, and per-lever breakdown instead of inventing a quote.
 
 ## FAQ
 
