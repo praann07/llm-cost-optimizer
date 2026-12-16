@@ -22,7 +22,7 @@ Word limits and formats are in the PDF: `GTM.md` and `UNIT_ECONOMICS.md` 300–7
 - Mark prices that cannot be confirmed on an official page as **unverified** and exclude them from calculations.
 - AI is only for plain-English intake. Cost math, quality eligibility, and recommendations are deterministic, typed, and tested.
 - All provider calls and secrets are server-side. Enforce a hard $5/day intake spend limit in code, plus the 10-second timeout, input cap, and per-IP rate limit.
-- Do not put credentials in the repository, client bundle, logs, chat, or notes. `.env.local` is gitignored; `.env.example` contains names with empty values.
+- Do not put credentials in the repository, client bundle, logs, chat, or notes. `web/.env.local` is gitignored; the root `.env.example` contains names with empty values.
 - Results must be visible before email is requested. Public report data is an explicit allowlist with no email or company name.
 - No real email is sent by this automation and no Google Form is submitted. The candidate handles human-only actions.
 - Push/deploy standing approval was requested once but no answer was available. Treat push and Vercel deployment as unauthorized until the candidate explicitly approves.
@@ -58,7 +58,7 @@ Word limits and formats are in the PDF: `GTM.md` and `UNIT_ECONOMICS.md` 300–7
 
 ## Environment variables
 
-The committed `.env.example` has empty assignments only. The former environment-note descriptions were merged here.
+The committed `.env.example` has empty assignments only. Local app settings belong in ignored `web/.env.local`; the checker ignores inherited shell credentials and reads only this file. Supabase URL/key are required for database operations; Resend, sender address, app URL, and the optional intake key may be absent until their features are enabled.
 
 | Variable | Use | Handling |
 | --- | --- | --- |
@@ -70,6 +70,8 @@ The committed `.env.example` has empty assignments only. The former environment-
 | `APP_URL` | Public origin for links and social metadata | Non-secret configuration |
 
 The $5/day cap, 10-second timeout, 2,000-character input maximum, and rate-limit policy are constants enforced in server code, not public environment overrides. An environment-check script must report `present`, `looks valid`, or `missing` without printing values.
+
+Only the Supabase URL and server key are required for database operations. Resend credentials and sender address, `APP_URL`, and the optional intake key stay optional until their corresponding features are enabled. Resend format checks do not prove that a sender domain is verified.
 
 ## Human-only work and blocked inputs
 
@@ -118,8 +120,8 @@ Before calling a feature done: run its targeted tests, full lint/typecheck/test/
 ## Current state and handoff
 
 - The initial repository was documentation-only. `web/` is now scaffolded with Next.js 15.5, React, TypeScript strict, Tailwind, Vitest, ESLint, Zod, and a PostCSS security override.
-- The workload Zod schema and four focused tests exist. The landing shell replaces the generated starter page, and `.github/workflows/ci.yml` runs lint, type-check, and tests for pushes to `main` and pull requests. The local CI-equivalent commands and production build pass; no GitHub run or live deployment is claimed.
-- No prices or quality placements are yet in the runtime catalog. No backend migration, intake endpoint, results engine, live deployment, interviews, real email, or screenshots are claimed.
+- The workload Zod schema and four focused tests exist. The landing shell replaces the generated starter page, and `.github/workflows/ci.yml` runs lint, type-check, and tests for pushes to `main` and pull requests. The initial Supabase migration defines private report/lead storage, hashed per-IP rate-limit buckets, and atomic daily spend reservations capped at $5. The environment checker validates only `web/.env.local` and never prints values. Local tests/build pass; no GitHub run or live deployment is claimed.
+- The environment checker currently reports the two required Supabase settings missing from `web/.env.local`; Resend and other nonessential settings remain optional. The Supabase CLI config is initialized, but migration execution could not be verified because the Docker daemon is unavailable. No prices or quality placements are yet in the runtime catalog; no intake endpoint, results engine, live deployment, interviews, real email, or deployed screenshots are available/claimed.
 - Keep all work on `main`; commit small, meaningful Conventional Commits with the required Copilot co-author trailer. Do not push without approval.
 
 ## Safe recovery and record keeping

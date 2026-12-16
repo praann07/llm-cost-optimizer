@@ -4,10 +4,10 @@ Hours are placeholders for candidate confirmation. Entries must be reconciled wi
 
 ## Day 1 — 2026-12-16
 **Hours worked:** [Candidate confirmation required]
-**Shipped today:** Consolidated working notes into one canonical context and one implementation plan; scaffolded the strict Next.js app and workload schema/tests; added the landing shell and CI workflow.
-**Learned:** Keep assignment-required deliverables distinct while consolidating internal notes; local CI checks do not substitute for a GitHub result.
-**Stuck on:** GitHub CI confirmation and Vercel deployment await explicit approval/access; pricing and app-name collision checks remain.
-**Tomorrow:** Build the environment checker and Supabase migration, then continue with official pricing research and deterministic engine tests.
+**Shipped today:** Consolidated working notes into one canonical context and one implementation plan; scaffolded the strict Next.js app and workload schema/tests; added the landing shell, CI workflow, Supabase schema, and secret-safe environment checker.
+**Learned:** Keep assignment-required deliverables distinct while consolidating internal notes; make local environment checks ignore unrelated machine credentials; local CI checks do not substitute for a GitHub result.
+**Stuck on:** GitHub CI confirmation and Vercel deployment await explicit approval/access; the Supabase project settings are absent from `web/.env.local`, and local migration verification needs the Docker daemon; pricing and app-name collision checks remain.
+**Tomorrow:** Verify the migration when a local database is available, then continue official pricing research and deterministic engine tests.
 
 ## Day 2 — 2026-12-17
 **Hours worked:** [Candidate confirmation required]
