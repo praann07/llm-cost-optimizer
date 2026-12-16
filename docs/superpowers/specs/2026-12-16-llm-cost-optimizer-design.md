@@ -1,7 +1,7 @@
 # LLM Cost Optimizer — Product and Technical Design
 
 **Date:** 2026-12-16
-**Status:** Approved direction; implementation is in progress. The M9 sharing flow is implemented locally and mock-verified; live Supabase verification remains pending.
+**Status:** Approved direction; implementation is in progress. M9 sharing and the M10 consent-based lead flow are implemented locally and mock-verified; live Supabase and Resend verification remain pending.
 **Source brief:** `ASSIGNEMTNT INPUT\Web Dev Assignment 2026 Credex.md`
 **Product name:** Not selected; use “LLM Cost Optimizer” as a neutral working label until the candidate chooses a collision-checked name.
 
