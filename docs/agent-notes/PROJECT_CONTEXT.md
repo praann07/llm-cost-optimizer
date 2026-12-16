@@ -110,6 +110,7 @@ npm --prefix web run lint
 npm --prefix web run typecheck
 npm --prefix web test
 npm --prefix web run build
+npm --prefix web run check:prices
 npm --prefix web audit
 ```
 
@@ -121,7 +122,7 @@ Before calling a feature done: run its targeted tests, full lint/typecheck/test/
 
 - The initial repository was documentation-only. `web/` is now scaffolded with Next.js 15.5, React, TypeScript strict, Tailwind, Vitest, ESLint, Zod, and a PostCSS security override.
 - The workload Zod schema and four focused tests exist. The landing shell replaces the generated starter page, and `.github/workflows/ci.yml` runs lint, type-check, and tests for pushes to `main` and pull requests. The initial Supabase migration defines private report/lead storage, hashed per-IP rate-limit buckets, and atomic daily spend reservations capped at $5. The environment checker validates only `web/.env.local` and never prints values. Local tests/build pass; no GitHub run or live deployment is claimed.
-- The environment checker currently reports the two required Supabase settings missing from `web/.env.local`; Resend and other nonessential settings remain optional. The Supabase CLI config is initialized, but migration execution could not be verified because the Docker daemon is unavailable. No prices or quality placements are yet in the runtime catalog; no intake endpoint, results engine, live deployment, interviews, real email, or deployed screenshots are available/claimed.
+- The environment checker currently reports the two required Supabase settings missing from `web/.env.local`; Resend and other nonessential settings remain optional. The Supabase CLI config is initialized, but migration execution could not be verified because the Docker daemon is unavailable. The typed runtime catalog now has 21 official price rows checked on 2026-12-16, cache/batch rules, coarse provider-sourced tiers, and a seven-day freshness check. DeepSeek's direct API currently lists only two active model IDs, so its small tier is explicitly unavailable rather than fabricated. Task-specific cross-provider quality equivalence is not established. The intake endpoint, results engine, live deployment, interviews, real email, and deployed screenshots remain unavailable/unclaimed.
 - Keep all work on `main`; commit small, meaningful Conventional Commits with the required Copilot co-author trailer. Do not push without approval.
 
 ## Safe recovery and record keeping

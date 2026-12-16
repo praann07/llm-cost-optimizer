@@ -1,0 +1,718 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-12-16",
+  "providers": [
+    {
+      "id": "openai",
+      "name": "OpenAI",
+      "models": [
+        {
+          "id": "gpt-6.3-astra",
+          "displayName": "GPT-6.3 Astra",
+          "qualityTier": "frontier",
+          "qualityEvidenceUrl": "https://developers.openai.com/api/docs/guides/model-selection",
+          "qualityNote": "Provider model-family placement; not a task-specific independent benchmark claim.",
+          "priceTiers": [
+            {
+              "label": "up to 272,000 input tokens",
+              "minInputTokens": 0,
+              "maxInputTokens": 272000,
+              "inputUsdPerMillion": 8,
+              "cachedInputUsdPerMillion": 0.4,
+              "outputUsdPerMillion": 40,
+              "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+              "checkedAt": "2026-12-16"
+            },
+            {
+              "label": "272,001+ input tokens",
+              "minInputTokens": 272001,
+              "maxInputTokens": null,
+              "inputUsdPerMillion": 16,
+              "cachedInputUsdPerMillion": 0.8,
+              "outputUsdPerMillion": 80,
+              "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+              "checkedAt": "2026-12-16"
+            }
+          ],
+          "cache": {
+            "mode": "automatic-and-explicit",
+            "minimumPrefixTokens": 1024,
+            "sourceUrl": "https://developers.openai.com/api/docs/guides/prompt-caching",
+            "checkedAt": "2026-12-16",
+            "writeMultipliers": [
+              { "ttl": "30m", "multiplier": 1.25 },
+              { "ttl": "12h", "multiplier": 2.5 }
+            ],
+            "note": "Cached input is priced at 5% of standard input. Prefix matching and model-specific minimums apply."
+          },
+          "batch": {
+            "status": "supported",
+            "discountMultiplier": 0.5,
+            "completionWindowHours": 24,
+            "cacheInteraction": "not-assumed",
+            "sourceUrl": "https://developers.openai.com/api/docs/guides/batch",
+            "checkedAt": "2026-12-16",
+            "note": "50% lower cost; asynchronous completion window is 24 hours. Cache/batch stacking is not modeled."
+          }
+        },
+        {
+          "id": "gpt-6.2-sol",
+          "displayName": "GPT-6.2 Sol",
+          "qualityTier": "mid",
+          "qualityEvidenceUrl": "https://developers.openai.com/api/docs/guides/model-selection",
+          "qualityNote": "Provider model-family placement; not a task-specific independent benchmark claim.",
+          "priceTiers": [
+            {
+              "label": "up to 272,000 input tokens",
+              "minInputTokens": 0,
+              "maxInputTokens": 272000,
+              "inputUsdPerMillion": 2,
+              "cachedInputUsdPerMillion": 0.1,
+              "outputUsdPerMillion": 10,
+              "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+              "checkedAt": "2026-12-16"
+            },
+            {
+              "label": "272,001+ input tokens",
+              "minInputTokens": 272001,
+              "maxInputTokens": null,
+              "inputUsdPerMillion": 4,
+              "cachedInputUsdPerMillion": 0.2,
+              "outputUsdPerMillion": 20,
+              "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+              "checkedAt": "2026-12-16"
+            }
+          ],
+          "cache": {
+            "mode": "automatic-and-explicit",
+            "minimumPrefixTokens": 1024,
+            "sourceUrl": "https://developers.openai.com/api/docs/guides/prompt-caching",
+            "checkedAt": "2026-12-16",
+            "writeMultipliers": [
+              { "ttl": "30m", "multiplier": 1.25 },
+              { "ttl": "12h", "multiplier": 2.5 }
+            ],
+            "note": "Cached input is priced at 5% of standard input. Prefix matching and model-specific minimums apply."
+          },
+          "batch": {
+            "status": "supported",
+            "discountMultiplier": 0.5,
+            "completionWindowHours": 24,
+            "cacheInteraction": "not-assumed",
+            "sourceUrl": "https://developers.openai.com/api/docs/guides/batch",
+            "checkedAt": "2026-12-16",
+            "note": "50% lower cost; asynchronous completion window is 24 hours. Cache/batch stacking is not modeled."
+          }
+        },
+        {
+          "id": "gpt-6-luna",
+          "displayName": "GPT-6 Luna",
+          "qualityTier": "small",
+          "qualityEvidenceUrl": "https://developers.openai.com/api/docs/guides/model-selection",
+          "qualityNote": "Provider model-family placement; not a task-specific independent benchmark claim.",
+          "priceTiers": [
+            {
+              "label": "up to 272,000 input tokens",
+              "minInputTokens": 0,
+              "maxInputTokens": 272000,
+              "inputUsdPerMillion": 0.1,
+              "cachedInputUsdPerMillion": 0.005,
+              "outputUsdPerMillion": 0.5,
+              "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+              "checkedAt": "2026-12-16"
+            },
+            {
+              "label": "272,001+ input tokens",
+              "minInputTokens": 272001,
+              "maxInputTokens": null,
+              "inputUsdPerMillion": 0.2,
+              "cachedInputUsdPerMillion": 0.01,
+              "outputUsdPerMillion": 1,
+              "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+              "checkedAt": "2026-12-16"
+            }
+          ],
+          "cache": {
+            "mode": "automatic-and-explicit",
+            "minimumPrefixTokens": 1024,
+            "sourceUrl": "https://developers.openai.com/api/docs/guides/prompt-caching",
+            "checkedAt": "2026-12-16",
+            "writeMultipliers": [
+              { "ttl": "30m", "multiplier": 1.25 },
+              { "ttl": "12h", "multiplier": 2.5 }
+            ],
+            "note": "Cached input is priced at 5% of standard input. Prefix matching and model-specific minimums apply."
+          },
+          "batch": {
+            "status": "supported",
+            "discountMultiplier": 0.5,
+            "completionWindowHours": 24,
+            "cacheInteraction": "not-assumed",
+            "sourceUrl": "https://developers.openai.com/api/docs/guides/batch",
+            "checkedAt": "2026-12-16",
+            "note": "50% lower cost; asynchronous completion window is 24 hours. Cache/batch stacking is not modeled."
+          }
+        }
+      ]
+    },
+    {
+      "id": "anthropic",
+      "name": "Anthropic",
+      "models": [
+        {
+          "id": "claude-opus-5-5",
+          "displayName": "Claude Opus 5.5",
+          "qualityTier": "frontier",
+          "qualityEvidenceUrl": "https://platform.claude.com/docs/en/models/overview",
+          "qualityNote": "Provider-designated Opus family placement; independent task-specific scores are not asserted.",
+          "priceTiers": [
+            {
+              "label": "all documented prompt lengths",
+              "minInputTokens": 0,
+              "maxInputTokens": null,
+              "inputUsdPerMillion": 4,
+              "cachedInputUsdPerMillion": 0.2,
+              "outputUsdPerMillion": 20,
+              "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+              "checkedAt": "2026-12-16"
+            }
+          ],
+          "cache": {
+            "mode": "automatic-and-explicit",
+            "minimumPrefixTokens": null,
+            "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+            "checkedAt": "2026-12-16",
+            "writeMultipliers": [
+              { "ttl": "5m", "multiplier": 1.25 },
+              { "ttl": "1h", "multiplier": 2 }
+            ],
+            "note": "Cached reads are 5% of base input for Opus 5.5; cache writes cost more and depend on TTL."
+          },
+          "batch": {
+            "status": "supported",
+            "discountMultiplier": 0.5,
+            "completionWindowHours": null,
+            "cacheInteraction": "not-assumed",
+            "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/batch-processing",
+            "checkedAt": "2026-12-16",
+            "note": "50% lower cost; most batches finish in under one hour, but no hard completion time is assumed."
+          }
+        },
+        {
+          "id": "claude-sonnet-5-5",
+          "displayName": "Claude Sonnet 5.5",
+          "qualityTier": "mid",
+          "qualityEvidenceUrl": "https://platform.claude.com/docs/en/models/overview",
+          "qualityNote": "Provider-designated Sonnet family placement; independent task-specific scores are not asserted.",
+          "priceTiers": [
+            {
+              "label": "all documented prompt lengths",
+              "minInputTokens": 0,
+              "maxInputTokens": null,
+              "inputUsdPerMillion": 2,
+              "cachedInputUsdPerMillion": 0.1,
+              "outputUsdPerMillion": 10,
+              "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+              "checkedAt": "2026-12-16"
+            }
+          ],
+          "cache": {
+            "mode": "automatic-and-explicit",
+            "minimumPrefixTokens": null,
+            "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+            "checkedAt": "2026-12-16",
+            "writeMultipliers": [
+              { "ttl": "5m", "multiplier": 1.25 },
+              { "ttl": "1h", "multiplier": 2 }
+            ],
+            "note": "Cached reads are 5% of base input for Sonnet 5.5; cache writes cost more and depend on TTL."
+          },
+          "batch": {
+            "status": "supported",
+            "discountMultiplier": 0.5,
+            "completionWindowHours": null,
+            "cacheInteraction": "not-assumed",
+            "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/batch-processing",
+            "checkedAt": "2026-12-16",
+            "note": "50% lower cost; most batches finish in under one hour, but no hard completion time is assumed."
+          }
+        },
+        {
+          "id": "claude-haiku-5-5",
+          "displayName": "Claude Haiku 5.5",
+          "qualityTier": "small",
+          "qualityEvidenceUrl": "https://platform.claude.com/docs/en/models/overview",
+          "qualityNote": "Provider-designated Haiku family placement; independent task-specific scores are not asserted.",
+          "priceTiers": [
+            {
+              "label": "up to 100,000 input tokens",
+              "minInputTokens": 0,
+              "maxInputTokens": 100000,
+              "inputUsdPerMillion": 0.1,
+              "cachedInputUsdPerMillion": 0.01,
+              "outputUsdPerMillion": 0.5,
+              "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+              "checkedAt": "2026-12-16"
+            },
+            {
+              "label": "100,001+ input tokens",
+              "minInputTokens": 100001,
+              "maxInputTokens": null,
+              "inputUsdPerMillion": 0.5,
+              "cachedInputUsdPerMillion": 0.05,
+              "outputUsdPerMillion": 2.5,
+              "sourceUrl": "https://platform.claude.com/docs/en/about-claude/pricing",
+              "checkedAt": "2026-12-16"
+            }
+          ],
+          "cache": {
+            "mode": "automatic-and-explicit",
+            "minimumPrefixTokens": null,
+            "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+            "checkedAt": "2026-12-16",
+            "writeMultipliers": [
+              { "ttl": "5m", "multiplier": 1.25 },
+              { "ttl": "1h", "multiplier": 2 }
+            ],
+            "note": "Cached reads are 10% of base input for Haiku 5.5; cache writes cost more and depend on TTL."
+          },
+          "batch": {
+            "status": "supported",
+            "discountMultiplier": 0.5,
+            "completionWindowHours": null,
+            "cacheInteraction": "not-assumed",
+            "sourceUrl": "https://platform.claude.com/docs/en/build-with-claude/batch-processing",
+            "checkedAt": "2026-12-16",
+            "note": "50% lower cost; most batches finish in under one hour, but no hard completion time is assumed."
+          }
+        }
+      ]
+    },
+    {
+      "id": "google",
+      "name": "Google Gemini",
+      "models": [
+        {
+          "id": "gemini-4-carbon",
+          "displayName": "Gemini 4 Carbon",
+          "qualityTier": "frontier",
+          "qualityEvidenceUrl": "https://deepmind.google/models/model-cards/gemini-4-carbon/",
+          "qualityNote": "Provider-family placement; independent task-specific benchmark results are not asserted.",
+          "priceTiers": [
+            {
+              "label": "all documented prompt lengths",
+              "minInputTokens": 0,
+              "maxInputTokens": null,
+              "inputUsdPerMillion": 4,
+              "cachedInputUsdPerMillion": 0.2,
+              "outputUsdPerMillion": 20,
+              "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing",
+              "checkedAt": "2026-12-16"
+            }
+          ],
+          "cache": {
+            "mode": "automatic",
+            "minimumPrefixTokens": 4096,
+            "sourceUrl": "https://ai.google.dev/gemini-api/docs/caching",
+            "checkedAt": "2026-12-16",
+            "writeMultipliers": [
+              { "ttl": "current implicit cache", "multiplier": 1 }
+            ],
+            "note": "Gemini 4 implicit cache reads are 95% cheaper with no storage fee; cache writes become 1.25x from 2027-01-12."
+          },
+          "batch": {
+            "status": "supported",
+            "discountMultiplier": 0.5,
+            "completionWindowHours": 24,
+            "cacheInteraction": "documented",
+            "sourceUrl": "https://ai.google.dev/gemini-api/docs/batch-api",
+            "checkedAt": "2026-12-16",
+            "note": "50% of standard interactive price; documented context-cache rates still apply to cached content."
+          }
+        },
+        {
+          "id": "gemini-4-neon",
+          "displayName": "Gemini 4 Neon",
+          "qualityTier": "mid",
+          "qualityEvidenceUrl": "https://deepmind.google/models/model-cards/gemini-4-neon/",
+          "qualityNote": "Provider-family placement; independent task-specific benchmark results are not asserted.",
+          "priceTiers": [
+            {
+              "label": "all documented prompt lengths",
+              "minInputTokens": 0,
+              "maxInputTokens": null,
+              "inputUsdPerMillion": 3,
+              "cachedInputUsdPerMillion": 0.15,
+              "outputUsdPerMillion": 15,
+              "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing",
+              "checkedAt": "2026-12-16"
+            }
+          ],
+          "cache": {
+            "mode": "automatic",
+            "minimumPrefixTokens": 4096,
+            "sourceUrl": "https://ai.google.dev/gemini-api/docs/caching",
+            "checkedAt": "2026-12-16",
+            "writeMultipliers": [
+              { "ttl": "current implicit cache", "multiplier": 1 }
+            ],
+            "note": "Gemini 4 implicit cache reads are 95% cheaper with no storage fee; cache writes become 1.25x from 2027-01-12."
+          },
+          "batch": {
+            "status": "supported",
+            "discountMultiplier": 0.5,
+            "completionWindowHours": 24,
+            "cacheInteraction": "documented",
+            "sourceUrl": "https://ai.google.dev/gemini-api/docs/batch-api",
+            "checkedAt": "2026-12-16",
+            "note": "50% of standard interactive price; documented context-cache rates still apply to cached content."
+          }
+        },
+        {
+          "id": "gemini-4-hydrogen",
+          "displayName": "Gemini 4 Hydrogen",
+          "qualityTier": "small",
+          "qualityEvidenceUrl": "https://deepmind.google/models/model-cards/gemini-4-hydrogen/",
+          "qualityNote": "Provider-family placement; independent task-specific benchmark results are not asserted.",
+          "priceTiers": [
+            {
+              "label": "all documented prompt lengths",
+              "minInputTokens": 0,
+              "maxInputTokens": null,
+              "inputUsdPerMillion": 1.5,
+              "cachedInputUsdPerMillion": 0.075,
+              "outputUsdPerMillion": 7.5,
+              "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing",
+              "checkedAt": "2026-12-16"
+            }
+          ],
+          "cache": {
+            "mode": "automatic",
+            "minimumPrefixTokens": 4096,
+            "sourceUrl": "https://ai.google.dev/gemini-api/docs/caching",
+            "checkedAt": "2026-12-16",
+            "writeMultipliers": [
+              { "ttl": "current implicit cache", "multiplier": 1 }
+            ],
+            "note": "Gemini 4 implicit cache reads are 95% cheaper with no storage fee; cache writes become 1.25x from 2027-01-12."
+          },
+          "batch": {
+            "status": "supported",
+            "discountMultiplier": 0.5,
+            "completionWindowHours": 24,
+            "cacheInteraction": "documented",
+            "sourceUrl": "https://ai.google.dev/gemini-api/docs/batch-api",
+            "checkedAt": "2026-12-16",
+            "note": "50% of standard interactive price; documented context-cache rates still apply to cached content."
+          }
+        }
+      ]
+    },
+    {
+      "id": "mistral",
+      "name": "Mistral",
+      "models": [
+        {
+          "id": "mistral-large-4-0",
+          "displayName": "Mistral Large 4",
+          "qualityTier": "frontier",
+          "qualityEvidenceUrl": "https://docs.mistral.ai/models/",
+          "qualityNote": "Provider-designated Large family placement; independent task-specific scores are not asserted.",
+          "priceTiers": [
+            {
+              "label": "all documented prompt lengths",
+              "minInputTokens": 0,
+              "maxInputTokens": null,
+              "inputUsdPerMillion": 0.7,
+              "cachedInputUsdPerMillion": 0.07,
+              "outputUsdPerMillion": 2.1,
+              "sourceUrl": "https://docs.mistral.ai/inference/pricing",
+              "checkedAt": "2026-12-16"
+            }
+          ],
+          "cache": {
+            "mode": "explicit",
+            "minimumPrefixTokens": 64,
+            "sourceUrl": "https://docs.mistral.ai/inference/conversations/advanced/prompt-caching",
+            "checkedAt": "2026-12-16",
+            "writeMultipliers": [],
+            "note": "Prompt-cache-key is best-effort; matching blocks are 64 tokens. Large 4 has an explicit cached-input price."
+          },
+          "batch": {
+            "status": "supported",
+            "discountMultiplier": 0.5,
+            "completionWindowHours": null,
+            "cacheInteraction": "not-assumed",
+            "sourceUrl": "https://docs.mistral.ai/inference/batch-processing",
+            "checkedAt": "2026-12-16",
+            "note": "Official batch processing is 50% off; completion time and cache/batch stacking are not assumed."
+          }
+        },
+        {
+          "id": "mistral-small-4-0-26-03",
+          "displayName": "Mistral Small 4",
+          "qualityTier": "mid",
+          "qualityEvidenceUrl": "https://docs.mistral.ai/models/",
+          "qualityNote": "Provider-designated Small family placement; independent task-specific scores are not asserted.",
+          "priceTiers": [
+            {
+              "label": "all documented prompt lengths",
+              "minInputTokens": 0,
+              "maxInputTokens": null,
+              "inputUsdPerMillion": 0.15,
+              "cachedInputUsdPerMillion": null,
+              "outputUsdPerMillion": 0.6,
+              "sourceUrl": "https://docs.mistral.ai/inference/pricing",
+              "checkedAt": "2026-12-16"
+            }
+          ],
+          "cache": {
+            "mode": "explicit",
+            "minimumPrefixTokens": 64,
+            "sourceUrl": "https://docs.mistral.ai/inference/conversations/advanced/prompt-caching",
+            "checkedAt": "2026-12-16",
+            "writeMultipliers": [],
+            "note": "The pricing table lists no cached-input price for this model, so cache savings are excluded."
+          },
+          "batch": {
+            "status": "supported",
+            "discountMultiplier": 0.5,
+            "completionWindowHours": null,
+            "cacheInteraction": "not-assumed",
+            "sourceUrl": "https://docs.mistral.ai/inference/batch-processing",
+            "checkedAt": "2026-12-16",
+            "note": "Official batch processing is 50% off; completion time and cache/batch stacking are not assumed."
+          }
+        },
+        {
+          "id": "ministral-3-3b-25-12",
+          "displayName": "Ministral 3 3B",
+          "qualityTier": "small",
+          "qualityEvidenceUrl": "https://docs.mistral.ai/models/model-cards/ministral-3-3b-25-12",
+          "qualityNote": "Provider-designated small-parameter model placement; independent task-specific scores are not asserted.",
+          "priceTiers": [
+            {
+              "label": "all documented prompt lengths",
+              "minInputTokens": 0,
+              "maxInputTokens": null,
+              "inputUsdPerMillion": 0.1,
+              "cachedInputUsdPerMillion": null,
+              "outputUsdPerMillion": 0.1,
+              "sourceUrl": "https://docs.mistral.ai/inference/pricing",
+              "checkedAt": "2026-12-16"
+            }
+          ],
+          "cache": {
+            "mode": "explicit",
+            "minimumPrefixTokens": 64,
+            "sourceUrl": "https://docs.mistral.ai/inference/conversations/advanced/prompt-caching",
+            "checkedAt": "2026-12-16",
+            "writeMultipliers": [],
+            "note": "The pricing table lists no cached-input price for this model, so cache savings are excluded."
+          },
+          "batch": {
+            "status": "supported",
+            "discountMultiplier": 0.5,
+            "completionWindowHours": null,
+            "cacheInteraction": "not-assumed",
+            "sourceUrl": "https://docs.mistral.ai/inference/batch-processing",
+            "checkedAt": "2026-12-16",
+            "note": "Official batch processing is 50% off; completion time and cache/batch stacking are not assumed."
+          }
+        }
+      ]
+    },
+    {
+      "id": "deepseek",
+      "name": "DeepSeek",
+      "models": [
+        {
+          "id": "deepseek-v4-pro",
+          "displayName": "DeepSeek V4 Pro",
+          "qualityTier": "frontier",
+          "qualityEvidenceUrl": "https://api-docs.deepseek.com/quick_start/pricing/",
+          "qualityNote": "Provider model family and official API listing; tier is a coarse judgment, not a task benchmark.",
+          "priceTiers": [
+            {
+              "label": "peak rate; all documented prompt lengths",
+              "minInputTokens": 0,
+              "maxInputTokens": null,
+              "inputUsdPerMillion": 1.32,
+              "cachedInputUsdPerMillion": 0.044,
+              "outputUsdPerMillion": 3.96,
+              "sourceUrl": "https://api-docs.deepseek.com/quick_start/pricing/",
+              "checkedAt": "2026-12-16"
+            }
+          ],
+          "cache": {
+            "mode": "automatic",
+            "minimumPrefixTokens": null,
+            "sourceUrl": "https://api-docs.deepseek.com/guides/kv_cache/",
+            "checkedAt": "2026-12-16",
+            "writeMultipliers": [],
+            "note": "Automatic, best-effort disk cache; only fully matching persisted prefix units hit. Peak pricing is used conservatively."
+          },
+          "batch": {
+            "status": "not-documented",
+            "discountMultiplier": null,
+            "completionWindowHours": null,
+            "cacheInteraction": "not-applicable",
+            "sourceUrl": "https://api-docs.deepseek.com/quick_start/pricing/",
+            "checkedAt": "2026-12-16",
+            "note": "No direct-API batch price or batch discount is listed; this is not treated as batch eligibility."
+          }
+        },
+        {
+          "id": "deepseek-flash",
+          "displayName": "DeepSeek Flash",
+          "qualityTier": "mid",
+          "qualityEvidenceUrl": "https://api-docs.deepseek.com/quick_start/pricing/",
+          "qualityNote": "Provider model family and official API listing; tier is a coarse judgment, not a task benchmark.",
+          "priceTiers": [
+            {
+              "label": "peak rate; all documented prompt lengths",
+              "minInputTokens": 0,
+              "maxInputTokens": null,
+              "inputUsdPerMillion": 0.3,
+              "cachedInputUsdPerMillion": 0.006,
+              "outputUsdPerMillion": 1.2,
+              "sourceUrl": "https://api-docs.deepseek.com/quick_start/pricing/",
+              "checkedAt": "2026-12-16"
+            }
+          ],
+          "cache": {
+            "mode": "automatic",
+            "minimumPrefixTokens": null,
+            "sourceUrl": "https://api-docs.deepseek.com/guides/kv_cache/",
+            "checkedAt": "2026-12-16",
+            "writeMultipliers": [],
+            "note": "Automatic, best-effort disk cache; only fully matching persisted prefix units hit. Peak pricing is used conservatively."
+          },
+          "batch": {
+            "status": "not-documented",
+            "discountMultiplier": null,
+            "completionWindowHours": null,
+            "cacheInteraction": "not-applicable",
+            "sourceUrl": "https://api-docs.deepseek.com/quick_start/pricing/",
+            "checkedAt": "2026-12-16",
+            "note": "No direct-API batch price or batch discount is listed; this is not treated as batch eligibility."
+          }
+        }
+      ]
+    },
+    {
+      "id": "fireworks",
+      "name": "Fireworks AI (hosted open-weight models)",
+      "models": [
+        {
+          "id": "accounts/fireworks/models/muse-spark-open",
+          "displayName": "Muse Spark Open",
+          "qualityTier": "frontier",
+          "qualityEvidenceUrl": "https://fireworks.ai/models/fireworks/muse-spark-open",
+          "qualityNote": "Model is explicitly listed as Open; frontier placement is a judgment, not an independent task benchmark claim.",
+          "priceTiers": [
+            {
+              "label": "standard serverless",
+              "minInputTokens": 0,
+              "maxInputTokens": null,
+              "inputUsdPerMillion": 1.25,
+              "cachedInputUsdPerMillion": 0.15,
+              "outputUsdPerMillion": 4.25,
+              "sourceUrl": "https://docs.fireworks.ai/serverless/pricing",
+              "checkedAt": "2026-12-16"
+            }
+          ],
+          "cache": {
+            "mode": "automatic",
+            "minimumPrefixTokens": null,
+            "sourceUrl": "https://docs.fireworks.ai/guides/prompt-caching",
+            "checkedAt": "2026-12-16",
+            "writeMultipliers": [],
+            "note": "Enabled by default; exact cached-input price is model-specific and is read from the pricing table."
+          },
+          "batch": {
+            "status": "paused",
+            "discountMultiplier": null,
+            "completionWindowHours": null,
+            "cacheInteraction": "not-applicable",
+            "sourceUrl": "https://docs.fireworks.ai/guides/batch-inference",
+            "checkedAt": "2026-12-16",
+            "note": "Fireworks states new Batch jobs are paused; no batch savings are modeled."
+          }
+        },
+        {
+          "id": "accounts/fireworks/models/deepseek-v4p1-flash-1214",
+          "displayName": "DeepSeek V4.1 Flash 1214 (Fireworks)",
+          "qualityTier": "mid",
+          "qualityEvidenceUrl": "https://fireworks.ai/models/fireworks/deepseek-v4p1-flash-1214",
+          "qualityNote": "Hosted open-weight model; mid placement is a judgment, not an independent task benchmark claim.",
+          "priceTiers": [
+            {
+              "label": "standard serverless",
+              "minInputTokens": 0,
+              "maxInputTokens": null,
+              "inputUsdPerMillion": 0.15,
+              "cachedInputUsdPerMillion": 0.003,
+              "outputUsdPerMillion": 0.6,
+              "sourceUrl": "https://docs.fireworks.ai/serverless/pricing",
+              "checkedAt": "2026-12-16"
+            }
+          ],
+          "cache": {
+            "mode": "automatic",
+            "minimumPrefixTokens": null,
+            "sourceUrl": "https://docs.fireworks.ai/guides/prompt-caching",
+            "checkedAt": "2026-12-16",
+            "writeMultipliers": [],
+            "note": "Enabled by default; exact cached-input price is model-specific and is read from the pricing table."
+          },
+          "batch": {
+            "status": "paused",
+            "discountMultiplier": null,
+            "completionWindowHours": null,
+            "cacheInteraction": "not-applicable",
+            "sourceUrl": "https://docs.fireworks.ai/guides/batch-inference",
+            "checkedAt": "2026-12-16",
+            "note": "Fireworks states new Batch jobs are paused; no batch savings are modeled."
+          }
+        },
+        {
+          "id": "accounts/fireworks/models/nemotron-lightning-3p5-30b-a3b",
+          "displayName": "NVIDIA Nemotron 3.5 Lightning 30B A3B",
+          "qualityTier": "small",
+          "qualityEvidenceUrl": "https://developer.nvidia.com/blog/nvidia-nemotron-3-5-lightning-delivers-fast-accurate-specialized-task-execution-for-long-running-agents/",
+          "qualityNote": "Hosted open-weight model; small placement follows the provider's 30B/3B-active designation and is a judgment.",
+          "priceTiers": [
+            {
+              "label": "standard serverless",
+              "minInputTokens": 0,
+              "maxInputTokens": null,
+              "inputUsdPerMillion": 0.05,
+              "cachedInputUsdPerMillion": 0.01,
+              "outputUsdPerMillion": 0.2,
+              "sourceUrl": "https://docs.fireworks.ai/serverless/pricing",
+              "checkedAt": "2026-12-16"
+            }
+          ],
+          "cache": {
+            "mode": "automatic",
+            "minimumPrefixTokens": null,
+            "sourceUrl": "https://docs.fireworks.ai/guides/prompt-caching",
+            "checkedAt": "2026-12-16",
+            "writeMultipliers": [],
+            "note": "Enabled by default; exact cached-input price is model-specific and is read from the pricing table."
+          },
+          "batch": {
+            "status": "paused",
+            "discountMultiplier": null,
+            "completionWindowHours": null,
+            "cacheInteraction": "not-applicable",
+            "sourceUrl": "https://docs.fireworks.ai/guides/batch-inference",
+            "checkedAt": "2026-12-16",
+            "note": "Fireworks states new Batch jobs are paused; no batch savings are modeled."
+          }
+        }
+      ]
+    }
+  ]
+}

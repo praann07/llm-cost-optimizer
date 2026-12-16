@@ -12,7 +12,8 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "check:env": "node scripts/check-env.mjs"
+    "check:env": "node scripts/check-env.mjs",
+    "check:prices": "node scripts/check-pricing-freshness.mjs"
   },
   "dependencies": {
     "next": "15.5.31",

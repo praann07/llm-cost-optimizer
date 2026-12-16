@@ -2,7 +2,7 @@
 
 This project is building a free web app that estimates LLM workload costs and compares defensible ways to reduce them. It is for engineers and founders who pay for LLM APIs and want an auditable estimate before they change models or routing.
 
-**Status:** Local foundation and landing shell are ready. CI is configured but has not run on GitHub. No production calculation, connected backend, real email, or deployment is claimed yet.
+**Status:** The local foundation, landing shell, and source-dated model/pricing catalog are ready. The catalog has a seven-day freshness check. CI is configured but has not run on GitHub; the calculation engine, connected backend, real email, and deployment are not yet claimed.
 
 **Live URL:** Not deployed. Deployment requires the candidate's standing approval and Vercel access.
 
@@ -17,7 +17,7 @@ npm --prefix web run dev
 
 The app must support manual analysis without service credentials. Add local settings to ignored `web/.env.local`, using the root `.env.example` as the names-only template. See [environment configuration](docs/agent-notes/PROJECT_CONTEXT.md#environment-variables); never put credentials in the client or commit them.
 
-Run `npm --prefix web run check:env` to check required settings without printing their values. Apply the Supabase schema from [`supabase/migrations/20261216000000_initial_schema.sql`](supabase/migrations/20261216000000_initial_schema.sql) in the Supabase SQL Editor when a project is available.
+Run `npm --prefix web run check:env` to check required settings without printing their values, and `npm --prefix web run check:prices` to detect stale price rows. Apply the Supabase schema from [`supabase/migrations/20261216000000_initial_schema.sql`](supabase/migrations/20261216000000_initial_schema.sql) in the Supabase SQL Editor when a project is available.
 
 ## Screenshots and demo
 
@@ -37,4 +37,4 @@ The assignment deliverables stay at the repository root. The single working cont
 
 ## Verification
 
-The app and CI scripts are being established. See [`TESTS.md`](TESTS.md) for the actual test inventory once tests are added.
+Run `npm --prefix web run lint`, `npm --prefix web run typecheck`, `npm --prefix web test`, `npm --prefix web run build`, and `npm --prefix web run check:prices`. See [`TESTS.md`](TESTS.md) for the current test inventory.
