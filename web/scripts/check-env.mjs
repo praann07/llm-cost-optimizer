@@ -20,7 +20,9 @@ const rules = [
   {
     name: "SUPABASE_SERVICE_ROLE_KEY",
     required: true,
-    isValid: (value) => value.length >= 20,
+    // Printable ASCII only: a key copied from a masked dashboard field contains
+    // bullet characters and would fail every Supabase request.
+    isValid: (value) => /^[\x21-\x7e]{20,}$/.test(value),
   },
   {
     name: "RESEND_API_KEY",
@@ -33,7 +35,12 @@ const rules = [
     isValid: (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value),
   },
   { name: "APP_URL", required: false, isValid: isHttpUrl },
-  { name: "GOOGLE_AI_STUDIO_API_KEY", required: false },
+  {
+    name: "GOOGLE_AI_STUDIO_API_KEY",
+    required: false,
+    // Legacy name; the value is "COHERE_KEY|NVIDIA_KEY" (either side may be empty).
+    isValid: (value) => /^[^|\s]*\|[^|\s]*$/.test(value) && value !== "|",
+  },
 ];
 
 export function inspectEnvironment(environment) {

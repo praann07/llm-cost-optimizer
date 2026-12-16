@@ -4,7 +4,7 @@ The current suite covers workload validation, secret-safe environment checks,
 catalog structure, official price-source metadata, provider-tier coverage,
 price freshness, deterministic cost-engine invariants and savings aggregation,
 workload-draft validation/version migration, strict intake output validation,
-the mocked Gemini adapter, atomic rate-limit/daily-cap handling,
+the mocked Cohere/NVIDIA NIM adapter, atomic rate-limit/daily-cap handling,
 AI-to-manual fallback, connected results rendering, share request validation,
 public-report allowlisting, mocked report storage, and shared-report route
 rendering, consent-based lead validation and persistence, per-IP lead limits,

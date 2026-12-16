@@ -2,10 +2,13 @@
 
 ## Status
 
-The server-side intake is implemented, but no live provider call or prompt
-iteration has been observed: the Google AI Studio key is not configured.
-Adapter tests use a mocked Gemini response. Do not treat those tests as evidence
-of live model behavior.
+The server-side intake is implemented against NVIDIA NIM (primary, `/v1/chat/completions`, model `qwen/qwen4-35b-a3b`) with
+Cohere (`/v1/chat`, model `command-r-08-2024`) as a fallback when NVIDIA NIM fails before
+accepting the request. Both keys are supplied as one server-only value,
+`COHERE_KEY|NVIDIA_KEY`, in `GOOGLE_AI_STUDIO_API_KEY` (a legacy variable name
+kept so existing deployments keep working). Adapter tests use mocked provider
+responses. Do not treat those tests as evidence of live model behavior; the
+"Observed iterations" section below records only what was actually observed.
 
 ## Prompt template
 
@@ -47,7 +50,7 @@ Extra properties—including prices or contact details—are rejected.
 ## Design choices
 
 - The user sees a disclosure before choosing **Parse with AI**; the text is sent
-  to Google Gemini only after that explicit action. The UI warns against
+  to NVIDIA NIM (or Cohere as a fallback) only after that explicit action. The UI warns against
   sending keys, private prompts, or customer data.
 - The workload description is separate from the system instruction and
   JSON-encoded. The model is asked to treat it as untrusted data and ignore

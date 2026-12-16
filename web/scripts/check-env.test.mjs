@@ -47,6 +47,26 @@ describe("inspectEnvironment", () => {
     });
   });
 
+  it("rejects a service key copied from a masked dashboard field", () => {
+    const check = inspectEnvironment({
+      ...validEnvironment,
+      SUPABASE_SERVICE_ROLE_KEY: "eyJhbGci\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022",
+    }).find((item) => item.name === "SUPABASE_SERVICE_ROLE_KEY");
+
+    expect(check).toMatchObject({ ready: false });
+  });
+
+  it("recognizes the Cohere|NVIDIA intake key format", () => {
+    const status = (value) =>
+      inspectEnvironment({ ...validEnvironment, GOOGLE_AI_STUDIO_API_KEY: value }).find(
+        (check) => check.name === "GOOGLE_AI_STUDIO_API_KEY",
+      )?.status;
+
+    expect(status("cohere-key|nvidia-key")).toBe("looks valid");
+    expect(status("cohere-key|")).toBe("looks valid");
+    expect(status("single-key-without-separator")).toBe("present");
+  });
+
   it("does not treat unrelated inherited credentials as project configuration", () => {
     const script = resolve("scripts/check-env.mjs");
     // Run from a temp directory that has no .env.local so inherited env vars

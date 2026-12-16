@@ -4,6 +4,7 @@ vi.mock("server-only", () => ({}));
 
 import {
   generateGeminiIntake,
+  unwrapJsonText,
   worstCaseIntakeCostUsd,
 } from "@/lib/server/google-gemini";
 
@@ -48,13 +49,10 @@ describe("intake adapter", () => {
     expect(String(fetcher.mock.calls[0][0])).not.toContain("cohere-test-key");
   });
 
-  it("falls back to NVIDIA NIM when Cohere fails", async () => {
-    let callCount = 0;
+  it("calls NVIDIA NIM first and does not touch Cohere when it succeeds", async () => {
+    const urls: string[] = [];
     const fetcher = vi.fn(async (url: URL | RequestInfo) => {
-      callCount++;
-      if (String(url).includes("cohere")) {
-        return new Response(null, { status: 500 });
-      }
+      urls.push(String(url));
       return Response.json({
         choices: [{ message: { content: MOCK_DRAFT } }],
         usage: { prompt_tokens: 50, completion_tokens: 20 },
@@ -68,7 +66,32 @@ describe("intake adapter", () => {
     );
 
     expect(result.text).toBe(MOCK_DRAFT);
-    expect(callCount).toBe(2);
+    expect(urls).toHaveLength(1);
+    expect(urls[0]).toContain("nvidia");
+  });
+
+  it("falls back to Cohere when NVIDIA NIM fails without accepting the request", async () => {
+    const urls: string[] = [];
+    const fetcher = vi.fn(async (url: URL | RequestInfo) => {
+      urls.push(String(url));
+      if (String(url).includes("nvidia")) {
+        return new Response(null, { status: 410 });
+      }
+      return Response.json({
+        text: MOCK_DRAFT,
+        meta: { tokens: { input_tokens: 50, output_tokens: 20 } },
+      });
+    });
+
+    const result = await generateGeminiIntake(
+      "40k chats/month on GPT-4",
+      "cohere-key|nvidia-key",
+      fetcher,
+    );
+
+    expect(result.text).toBe(MOCK_DRAFT);
+    expect(urls).toHaveLength(2);
+    expect(urls[1]).toContain("cohere");
   });
 
   it("maps provider timeouts to a non-sensitive error", async () => {
@@ -77,11 +100,11 @@ describe("intake adapter", () => {
     });
 
     await expect(
-      generateGeminiIntake("workload", "cohere-key|", fetcher),
+      generateGeminiIntake("workload", "cohere-key|nvidia-key", fetcher),
     ).rejects.toMatchObject({ kind: "timeout" });
   });
 
-  it("does not fall back after Cohere accepted the request but returned unusable output", async () => {
+  it("does not fall back after NVIDIA accepted the request but returned unusable output", async () => {
     const fetcher = vi.fn(async () => Response.json({ unexpected: true }));
 
     await expect(
@@ -103,5 +126,13 @@ describe("intake adapter", () => {
 
   it("keeps the worst-case cost for a maximum-length description under the $0.02 reservation", () => {
     expect(worstCaseIntakeCostUsd("x".repeat(2_000))).toBeLessThanOrEqual(0.02);
+  });
+
+  it("unwraps JSON that a model returned inside a Markdown code fence", () => {
+    expect(unwrapJsonText('```json\n{"lines":[]}\n```')).toBe('{"lines":[]}');
+    expect(unwrapJsonText('{"lines":[]}')).toBe('{"lines":[]}');
+    expect(unwrapJsonText('```json\n{"lines":[]}\n```\n\n**Notes:** inferred a value.')).toBe(
+      '{"lines":[]}',
+    );
   });
 });

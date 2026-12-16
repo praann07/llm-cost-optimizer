@@ -3,7 +3,16 @@ import { z } from "zod";
 import { modelCatalog } from "@/lib/catalog/catalog";
 import { INFERRED_FIELD_NAMES } from "@/lib/domain/intake";
 
-export const GEMINI_MODEL_ID = "gemini-4-hydrogen";
+// Models verified against each provider's live model list on 2026-12-16.
+export const COHERE_MODEL_ID = "command-r-08-2024";
+export const NVIDIA_MODEL_ID = "qwen/qwen4-35b-a3b";
+
+// Models sometimes wrap JSON in a Markdown code fence and add notes after it;
+// keep only the first fenced block.
+export function unwrapJsonText(text: string): string {
+  const fenced = /```(?:json)?\s*([\s\S]*?)\s*```/i.exec(text);
+  return (fenced ? fenced[1] : text).trim();
+}
 
 const supportedModels = modelCatalog.providers.map((provider) => ({
   providerId: provider.id,
@@ -19,16 +28,18 @@ Return JSON only with this exact shape:
 
 Use only providerId and modelId values from this catalog: ${JSON.stringify(supportedModels)}.
 Valid inferredFields are: ${JSON.stringify(INFERRED_FIELD_NAMES)}.
-Use null for anything not stated or safely inferable. For values directly stated, do not list the field in inferredFields. If you infer a non-null value, list its exact field name in inferredFields. Never invent token counts, provider or model IDs, prices, cost estimates, or savings. Return one line per distinct workload, maximum 10 lines.`;
+Use null for anything not stated or safely inferable. For values directly stated, do not list the field in inferredFields. If you infer a non-null value, list its exact field name in inferredFields. Never invent token counts, provider or model IDs, prices, cost estimates, or savings. Return one line per distinct workload, maximum 10 lines. Output the JSON object only, with no notes or commentary.`;
 
 // Conservative planning rates (USD per 1M tokens) used only for the daily spend
-// guard. Cohere uses its published Command R+ list price; the NVIDIA NIM hosted
-// endpoint is free-tier but is metered at an assumed rate so the cap stays safe.
+// guard. They are deliberately set above the providers' list prices, and the
+// NVIDIA NIM trial endpoint is metered at an assumed rate, so the cap stays safe.
 const PROVIDER_RATES = {
   cohere: { inputUsdPerMillion: 2.5, outputUsdPerMillion: 10 },
   nvidia: { inputUsdPerMillion: 1, outputUsdPerMillion: 1 },
 } as const;
 const MAX_OUTPUT_TOKENS = 1200;
+// Reasoning-class models can take several seconds on a catalog-sized prompt.
+const INTAKE_PROVIDER_TIMEOUT_MS = 25_000;
 
 function estimateCostUsd(
   provider: keyof typeof PROVIDER_RATES,
@@ -116,13 +127,13 @@ async function callCohere(
         Authorization: `Bearer ${apiKey}`,
       },
       body: JSON.stringify({
-        model: "command-r-plus",
+        model: COHERE_MODEL_ID,
         preamble: INTAKE_INSTRUCTIONS,
         message: JSON.stringify(description),
         temperature: 0,
         max_tokens: MAX_OUTPUT_TOKENS,
       }),
-      signal: AbortSignal.timeout(10_000),
+      signal: AbortSignal.timeout(INTAKE_PROVIDER_TIMEOUT_MS),
       cache: "no-store",
     });
   } catch (error) {
@@ -152,7 +163,7 @@ async function callCohere(
   const tokens = parsed.data.meta?.tokens;
   const worstCase = worstCaseCostUsd("cohere", description);
   return {
-    text: parsed.data.text,
+    text: unwrapJsonText(parsed.data.text),
     inputTokens: tokens?.input_tokens ?? 0,
     outputTokens: tokens?.output_tokens ?? 0,
     costUsd: tokens
@@ -198,7 +209,8 @@ async function callNvidia(
           Authorization: `Bearer ${apiKey}`,
         },
         body: JSON.stringify({
-          model: "meta/llama-3.3-70b-instruct",
+          model: NVIDIA_MODEL_ID,
+          chat_template_kwargs: { enable_thinking: false },
           messages: [
             { role: "system", content: INTAKE_INSTRUCTIONS },
             { role: "user", content: JSON.stringify(description) },
@@ -206,7 +218,7 @@ async function callNvidia(
           temperature: 0,
           max_tokens: MAX_OUTPUT_TOKENS,
         }),
-        signal: AbortSignal.timeout(10_000),
+        signal: AbortSignal.timeout(INTAKE_PROVIDER_TIMEOUT_MS),
         cache: "no-store",
       },
     );
@@ -237,7 +249,7 @@ async function callNvidia(
 
   const usage = parsed.data.usage;
   return {
-    text,
+    text: unwrapJsonText(text),
     inputTokens: usage?.prompt_tokens ?? 0,
     outputTokens: usage?.completion_tokens ?? 0,
     costUsd: usage
@@ -246,8 +258,9 @@ async function callNvidia(
   };
 }
 
-// ── Public entry point — tries Cohere first, falls back to NVIDIA NIM when
-// Cohere fails without having accepted the request ───────────────────────────
+// ── Public entry point — tries NVIDIA NIM first (fast, about 1 s) and falls back
+// to Cohere when NVIDIA fails without having accepted the request. The key value
+// is "COHERE_KEY|NVIDIA_KEY" (legacy variable name). ─────────────────────────
 
 export async function generateGeminiIntake(
   description: string,
@@ -256,23 +269,24 @@ export async function generateGeminiIntake(
 ): Promise<GeminiIntakeResult> {
   const [cohereKey, nvidiaKey] = apiKey.split("|");
 
-  if (cohereKey) {
+  if (nvidiaKey) {
     try {
-      return await callCohere(description, cohereKey, fetcher);
+      return await callNvidia(description, nvidiaKey, fetcher);
     } catch (error) {
       // A timeout or an accepted-but-unusable response may already be billed, so
-      // only unbilled failures (transport errors, non-2xx) fall back to NVIDIA.
+      // only unbilled failures (transport errors, non-2xx) fall back to Cohere.
       if (
-        error instanceof GeminiIntakeError &&
-        (error.kind === "timeout" || error.billable)
+        !cohereKey ||
+        (error instanceof GeminiIntakeError &&
+          (error.kind === "timeout" || error.billable))
       ) {
         throw error;
       }
     }
   }
 
-  if (nvidiaKey) {
-    return await callNvidia(description, nvidiaKey, fetcher);
+  if (cohereKey) {
+    return await callCohere(description, cohereKey, fetcher);
   }
 
   throw new GeminiIntakeError("provider");

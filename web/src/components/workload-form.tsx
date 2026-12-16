@@ -337,7 +337,8 @@ export function WorkloadForm() {
           </label>
           <p id="workload-description-help">
             AI intake is optional. When you choose Parse, this text is sent to
-            Google Gemini to identify workload fields. Do not include API keys,
+            NVIDIA NIM (or Cohere if NVIDIA NIM is unavailable) to identify workload
+            fields. Do not include API keys,
             private prompts, or customer data.
           </p>
           <textarea
