@@ -9,7 +9,18 @@ export default defineConfig({
       "@": fileURLToPath(new URL("./src", import.meta.url)),
     },
   },
+  css: {
+    postcss: { plugins: [] },
+  },
   test: {
     environment: "node",
+    css: false,
+    environmentMatchGlobs: [
+      ["src/components/workload-form.test.tsx", "jsdom"],
+      ["src/components/results-panel.test.tsx", "jsdom"],
+      ["src/components/share-report-button.test.tsx", "jsdom"],
+      ["src/components/lead-capture-form.test.tsx", "jsdom"],
+      ["src/app/**/*.test.tsx", "jsdom"],
+    ],
   },
 });
